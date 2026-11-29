@@ -771,6 +771,67 @@
       border-top-color: #444;
     }
 
+    /* 안내 문구: 제목 줄 + 접기/펼치기 (기본 접힘) */
+    #noticeGuideArea .sentence-block.notice-item {
+      align-items: center;
+    }
+
+    #noticeGuideArea .sentence-block.notice-item.open {
+      align-items: flex-start;
+    }
+
+    #noticeGuideArea .notice-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    #noticeGuideArea .notice-title,
+    #noticeGuideArea .notice-title:hover,
+    #noticeGuideArea .notice-title:active {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+      padding: 6px 10px;
+      background: none;
+      border: none;
+      box-shadow: none;
+      transform: none;
+      color: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: left;
+    }
+
+    #noticeGuideArea .notice-title:focus {
+      outline: none;
+    }
+
+    #noticeGuideArea .notice-title:focus-visible {
+      outline: 2px solid #a8a8a8;
+      outline-offset: -2px;
+      border-radius: 6px;
+    }
+
+    #noticeGuideArea .notice-title:hover span {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    #noticeGuideArea .notice-title svg {
+      flex: none;
+      opacity: 0.6;
+      transition: transform 0.2s ease;
+    }
+
+    #noticeGuideArea .notice-item.open .notice-title svg {
+      transform: rotate(90deg);
+    }
+
+    #noticeGuideArea .notice-item:not(.open) p {
+      display: none;
+    }
+
     /* 안내 문구 카드 - 인보이스 · 이체 금액 불일치 메일 */
     #invoiceDiffSection {
       margin-top: 12px;
@@ -8866,18 +8927,21 @@
     () => `평택항카페리CY : 01612040`
   ];
 
+  // 안내 문구: 문구마다 제목(title) 을 붙여 기본은 접어 둠 (제목을 누르면 펼침, 접힌 채로도 [복사] 가능)
+  // 새 문구는 { title: "제목", tpl: () => `문구` } 로 추가합니다.
   const noticeGuides = [
-    () => `요청하신 운임표 전달드립니다.
-   
+    { title: "운임 안내", tpl: () => `운임표는 홈페이제에서 확인 가능합니다.
+
+   홈페이제 주소: https://cargo.pjferry.co.kr
+   운임/요율 -> 운임
+
    위해-->평택 수입은 EAST B
-   평택-->위해 수출은 WEST B( FRT, THC, WFG, TSF, PSC, DOC )로 보시면 됩니다.
-   
+   평택-->위해 수출은 WEST B ( FRT, THC, WFG, TSF, PSC, DOC )
+
    FRT비용은 영업팀 문의 부탁드립니다.
-   (임동준 이사님: 010-3060-3733 <limdj@spgsmc.kr>)
-   
-   https://cargo.pjferry.co.kr
-   운항 스케줄은 홈페이지에서 확인 가능합니다.`,
-    (v, b, t, mrn) => {
+   임동준 이사: 010-3060-3733 <limdj@spgsmc.kr>
+   오성빈 사원: 02-336-5974 <wucb@spgsmc.kr>` },
+    { title: "입항 지연 안내", tpl: (v, b, t, mrn) => {
       const today = new Date();
       const month = today.getMonth() + 1;
       const date = today.getDate();
@@ -8886,10 +8950,37 @@
 입항 예정 시간 ${month}월 ${date}일 **:** 입니다.
 
 업무에 참고 부탁드립니다!`;
-    },
-    () => `DO는 프리즘3.0에서 이체증을 첨부하신 후 신청 부탁드립니다. 
-감사합니다!`
+    } },
+    { title: "DO신청 안내", tpl: () => `DO는 프리즘3.0에서 이체증을 첨부하여 신청 부탁드립니다.
+   메일로 DO 및 이체증 확인 업무를 하고 있지 않습니다.` },
+    { title: "인천 기본 정보 및 라인운송사", tpl: () => `MRN : 26SDIC+항차+I
+MSN : 비엘번호 끝 네자리
+CALL SIGN : C6WS6
+선사코드: SDIC
+프리즘 LINE 코드 : PJD
+선광신컨테이너터미널(SNCT) CY : 02012014
+
+
+라인 운송사 3곳이며, 아래 안내 드립니다.
+라인 운송사 외의 자가운송은 불가한 점 양해 부탁드립니다.
+위험물은 트렉스만 운송 가능합니다.
+
+(주)트렉스
+담당자 : 최영현 부장
+Tel : 032-831-0111
+Fax : 032-831-0112
+Mail : cs@trexlogis.co.kr
+
+(주)베스트로
+담당자 : 남진선 차장 070-4201-9607 / 010-2225-0719
+TEL : 032-886-3051 FAX : 032-886-3050
+
+(주)동방 인천지사
+담당자 : 박창호 주임
+TEL : 032-770-8904
+FAX : 032-770-8925` }
   ];
+  const noticeGuideOpen = new Set(); // 펼친 안내 문구 제목 (입력할 때마다 다시 그려도 펼친 상태 유지)
 
   function updateSentences() {
     const voyage = document.getElementById("voyage").value.trim() || "___";
@@ -8916,7 +9007,9 @@
     areas.forEach(area => {
       const container = document.getElementById(area.id);
       container.innerHTML = "";
-      area.tpls.forEach(tpl => {
+      area.tpls.forEach(item => {
+        const tpl = typeof item === "function" ? item : item.tpl;
+        const title = typeof item === "function" ? "" : item.title;
         const div = document.createElement("div");
         div.className = "sentence-block";
         const btn = document.createElement("button");
@@ -8938,7 +9031,32 @@
           });
         };
         div.appendChild(btn);
-        div.appendChild(p);
+        if (title) {
+          // 제목 줄(누르면 펼치기 · 접기) + 문구. 접혀 있어도 복사는 문구 전체(textContent)
+          div.classList.add("notice-item");
+          const body = document.createElement("div");
+          body.className = "notice-body";
+          const head = document.createElement("button");
+          head.type = "button";
+          head.className = "notice-title";
+          head.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg><span></span>';
+          head.querySelector("span").textContent = title;
+          const setOpen = open => {
+            div.classList.toggle("open", open);
+            head.setAttribute("aria-expanded", open ? "true" : "false");
+          };
+          setOpen(noticeGuideOpen.has(title));
+          head.onclick = () => {
+            const open = !div.classList.contains("open");
+            if (open) noticeGuideOpen.add(title); else noticeGuideOpen.delete(title);
+            setOpen(open);
+          };
+          body.appendChild(head);
+          body.appendChild(p);
+          div.appendChild(body);
+        } else {
+          div.appendChild(p);
+        }
         container.appendChild(div);
       });
     });
