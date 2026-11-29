@@ -2205,19 +2205,63 @@
     #result.ft-result { margin-top: 15px; font-size: 14px; font-weight: normal; text-align: left; line-height: 1.5; color: #333; }
     .ft-notice { font-size: 12px; color: #888; margin-bottom: 8px; }
     .ft-hint { font-size: 12px; color: #888; font-weight: normal; margin-top: 8px; }
-    .ft-card { border: 1px solid #e5e5e5; border-radius: 8px; padding: 14px 16px; background: #fff; margin-bottom: 10px; }
-    .ft-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
-    .ft-bl { font-weight: 700; font-size: 15px; color: #222; }
-    .ft-meta { font-size: 13px; color: #666; }
-    .ft-extra { color: #2f5d8a; background: #e8f0f8; border-radius: 4px; padding: 1px 6px; font-weight: 700; }
-    .dark-mode .ft-extra { color: #a9c8e8; background: #26384a; }
-    .ft-sub { font-size: 12px; color: #999; margin: 2px 0 12px; }
-    .ft-grid { display: grid; grid-template-columns: 64px 1fr; gap: 8px 12px; align-items: center; }
-    .ft-grid > .ft-key { font-size: 13px; color: #888; }
-    .ft-grid input.ft-date { width: 112px; padding: 4px 8px; font-size: 13px; margin: 0; font-variant-numeric: tabular-nums; }
-    .ft-grid input.ft-date.ft-invalid { border-color: #c62828; }
+    .ft-card { border: 1px solid #e5e5e5; border-radius: 10px; padding: 16px 18px; background: #fff; margin-bottom: 12px; }
+    /* 머리: B/L · 냉동 | 프리타임 배지(기본 무채색 · 추가 청회색) */
+    .ft-head { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; }
+    .ft-head-main { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .ft-bl { font-weight: 700; font-size: 16px; color: #222; letter-spacing: 0.2px; }
+    .ft-chip { font-size: 12px; font-weight: 600; color: #444; border: 1px solid #bbb; border-radius: 999px; padding: 0 8px; line-height: 20px; }
+    .ft-badge { display: inline-flex; align-items: stretch; border-radius: 8px; overflow: hidden; font-size: 13px; line-height: 1; white-space: nowrap; border: 1px solid; }
+    .ft-badge-kind { padding: 7px 10px; font-weight: 600; }
+    .ft-badge-val { padding: 7px 10px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .ft-badge.base { border-color: #d6d6d6; color: #333; }
+    .ft-badge.base .ft-badge-kind { background: #f1f1f1; }
+    .ft-badge.extra { border-color: #2f5d8a; color: #fff; }
+    .ft-badge.extra .ft-badge-kind { background: #2f5d8a; }
+    .ft-badge.extra .ft-badge-val { background: #e8f0f8; color: #1f4468; }
+    .dark-mode .ft-chip { color: #ddd; border-color: #666; }
+    .dark-mode .ft-badge.base { border-color: #4a4a4a; color: #ddd; }
+    .dark-mode .ft-badge.base .ft-badge-kind { background: #333; }
+    .dark-mode .ft-badge.extra { border-color: #5b84ad; }
+    .dark-mode .ft-badge.extra .ft-badge-kind { background: #3c6489; }
+    .dark-mode .ft-badge.extra .ft-badge-val { background: #26384a; color: #cfe1f3; }
+    .ft-sub { font-size: 12px; color: #999; margin: 6px 0 14px; }
+    /* 입항일 · 컨테이너 */
+    .ft-top { display: flex; flex-wrap: wrap; gap: 10px 28px; align-items: center; margin-bottom: 12px; }
+    .ft-field { display: flex; align-items: center; gap: 10px; }
+    .ft-card .ft-key { font-size: 13px; color: #888; white-space: nowrap; }
+    .ft-field > .ft-key { min-width: 0; }
+    /* DEM · DET 두 칸 */
+    .ft-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .ft-col { border: 1px solid #ececec; border-radius: 8px; padding: 12px 14px; background: #fafafa; }
+    .ft-col-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid #e8e8e8; }
+    .ft-col-title { font-size: 14px; font-weight: 700; color: #222; letter-spacing: 0.3px; }
+    .ft-col-title small { font-size: 12px; font-weight: 500; color: #888; margin-left: 4px; letter-spacing: 0; }
+    .ft-col-free { font-size: 12px; color: #666; white-space: nowrap; }
+    .ft-col-free b { color: #222; font-weight: 700; }
+    .ft-col-free .ft-tag { margin-left: 4px; }
+    .ft-row { display: grid; grid-template-columns: 58px 1fr; align-items: center; gap: 10px; min-height: 32px; }
+    .ft-row + .ft-row { margin-top: 6px; }
+    .ft-status-row { min-height: 0; }
+    .ft-status-row:has(> span:last-child:empty) { display: none; }
+    .ft-st { display: inline-block; font-size: 12px; font-weight: 600; border-radius: 4px; padding: 2px 8px; color: #555; background: #eee; }
+    .ft-st.bad, .ft-st.warn { color: #c62828; background: #fdecec; }
+    .ft-st.ok { color: #2e6b3a; background: #e9f4eb; }
+    .dark-mode .ft-col { background: #1e1e1e; border-color: #353535; }
+    .dark-mode .ft-col-head { border-bottom-color: #353535; }
+    .dark-mode .ft-col-title, .dark-mode .ft-col-free b { color: #eee; }
+    .dark-mode .ft-col-free { color: #aaa; }
+    .dark-mode .ft-st { color: #ccc; background: #333; }
+    .dark-mode .ft-st.bad, .dark-mode .ft-st.warn { color: #ef9a9a; background: #3a2424; }
+    .dark-mode .ft-st.ok { color: #a5d6a7; background: #23352a; }
+    @media (max-width: 600px) {
+      .ft-cols { grid-template-columns: 1fr; }
+      .ft-card { padding: 14px; }
+    }
+    .ft-card input.ft-date { width: 124px; height: 32px; box-sizing: border-box; padding: 4px 8px; font-size: 13px; margin: 0; font-variant-numeric: tabular-nums; }
+    .ft-card input.ft-date.ft-invalid { border-color: #c62828; }
     .ft-datebox { position: relative; display: inline-flex; align-items: center; vertical-align: middle; }
-    .ft-grid .ft-datebox input.ft-date { padding-right: 28px; }
+    .ft-card .ft-datebox input.ft-date { padding-right: 28px; }
     .ft-datebox button.ft-cal, .ft-datebox button.ft-cal:hover, .ft-datebox button.ft-cal:active { position: absolute; right: 3px; top: 50%; transform: translateY(-50%); width: 24px; height: 24px; padding: 0; margin: 0; border: 0; border-radius: 4px; background: transparent; box-shadow: none; color: #777; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
     .ft-datebox button.ft-cal:hover { color: #222; background: #f0f0f0; }
     .ft-datebox .ft-picker { position: absolute; left: 0; bottom: 0; width: 100%; height: 0; padding: 0; margin: 0; border: 0; opacity: 0; pointer-events: none; }
@@ -2240,6 +2284,46 @@
     .dark-mode .ft-meta { color: #aaa; }
     .dark-mode .ft-tag.ex { border-color: #777; }
     .dark-mode .ft-tag.warn, .dark-mode .ft-tag.bad, .dark-mode .ft-notes .bad { color: #e57373; }
+    /* 프리타임 · DEM DET 예상 비용 */
+    .ft-qty { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 13px; color: #555; }
+    .ft-qty label { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .ft-card .ft-qty input { width: 52px; height: 32px; box-sizing: border-box; padding: 4px 8px; font-size: 13px; margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+    .ft-cost-wrap { margin-top: 14px; padding-top: 12px; border-top: 1px dashed #ddd; }
+    .ft-cost-title { font-size: 13px; font-weight: 600; color: #444; margin-bottom: 6px; }
+    .ft-cost-table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+    .ft-cost-table th, .ft-cost-table td { padding: 5px 6px; text-align: left; vertical-align: top; border-bottom: 1px solid #f0f0f0; }
+    .ft-cost-table th { width: 40px; color: #888; font-weight: 600; }
+    .ft-cost-size { white-space: nowrap; color: #555; }
+    .ft-cost-calc { color: #666; }
+    .ft-cost-x { color: #999; }
+    .ft-seg-date { color: #333; font-weight: 600; margin: 0 2px; }
+    .dark-mode .ft-seg-date { color: #e0e0e0; }
+    .ft-cost-none { color: #999; }
+    .ft-cost-amt { text-align: right !important; white-space: nowrap; font-weight: 600; color: #c62828; }
+    .ft-cost-none + .ft-cost-amt { color: #888; font-weight: 400; }
+    .ft-cost-table tfoot th, .ft-cost-table tfoot td { border-bottom: 0; border-top: 1px solid #ccc; padding-top: 7px; }
+    .ft-cost-table tfoot th { color: #333; }
+    .ft-cost-note { font-size: 12px; color: #aaa; }
+    .ft-cost-total { font-size: 15px; font-weight: 700; color: #222; }
+    .dark-mode .ft-qty { color: #bbb; }
+    .dark-mode .ft-cost-wrap { border-top-color: #3a3a3a; }
+    .dark-mode .ft-cost-title, .dark-mode .ft-cost-table tfoot th { color: #ddd; }
+    .dark-mode .ft-cost-table th, .dark-mode .ft-cost-table td { border-bottom-color: #333; }
+    .dark-mode .ft-cost-table tfoot th, .dark-mode .ft-cost-table tfoot td { border-top-color: #555; }
+    .dark-mode .ft-cost-size, .dark-mode .ft-cost-calc { color: #bbb; }
+    .dark-mode .ft-cost-amt { color: #e57373; }
+    .dark-mode .ft-cost-total { color: #eee; }
+    /* 좁은 화면: 계산 줄을 규격 · 금액 아래로 내림 */
+    @media (max-width: 600px) {
+      .ft-cost-table, .ft-cost-table tbody, .ft-cost-table tfoot { display: block; }
+      .ft-cost-table tr { display: grid; grid-template-columns: 36px 1fr auto; border-bottom: 1px solid #f0f0f0; }
+      .ft-cost-table tfoot tr { border-bottom: 0; border-top: 1px solid #ccc; }
+      .ft-cost-table th, .ft-cost-table td, .ft-cost-table tfoot th, .ft-cost-table tfoot td { border: 0; }
+      .ft-cost-table th { width: auto; }
+      .ft-cost-table .ft-cost-calc { grid-column: 2 / 4; grid-row: 2; padding-top: 0; }
+      .dark-mode .ft-cost-table tr { border-bottom-color: #333; }
+      .dark-mode .ft-cost-table tfoot tr { border-top-color: #555; }
+    }
 
     /* ⭐ 대량 검색 스타일 추가 ⭐ */
     .search-input-wrapper {
@@ -8570,6 +8654,97 @@
     return Math.max(0, returnDay - calc.detEnd);
   }
 
+  // ⭐ DEM · DET 예상 비용 (2026-11-29, Storage Charge 요율표, 컨테이너 1대 · 1일 기준 원화)
+  // - DEM 일반(GP): 프리타임이 끝난 다음 날을 초과 1일로 세어 초과 일수 구간별 단가 (1~13 · 14~23 · 24~53 · 54~83 · 84~)
+  //   (사용자 확정 · 화물시스템 CNTR SURCHARGE 화면: FREE 7, 11-03 ~ 11-23 초과 14일 = 13일 × 10,000 + 1일 × 20,000)
+  //   냉동(RF): 프리타임 뒤 하루 단가 한 가지. 45' 는 40' 요율
+  // - DET: 프리타임 뒤 하루 단가 한 가지 (일요일 반납기한 → 월요일 반납 무료 규칙은 freeTimeDetOver 그대로)
+  // - 요율이 바뀌면 이 표만 고칩니다
+  const FT_RATES = {
+    dem: {
+      gp20: [[13, 10000], [23, 20000], [53, 40000], [83, 60000], [Infinity, 100000]],
+      gp40: [[13, 15000], [23, 30000], [53, 60000], [83, 90000], [Infinity, 150000]],
+      rf20: [[Infinity, 20000]],
+      rf40: [[Infinity, 25000]]
+    },
+    det: { gp20: 5000, gp40: 10000, rf20: 30000, rf40: 40000 }
+  };
+  const ftWon = n => "₩" + Math.round(n).toLocaleString("ko-KR");
+
+  // DEM: 초과 일수(1일 ~ overDays)를 단가 구간별로 나눔 → [{ lower, upper, days, rate }] (lower ~ upper = 요율표 구간)
+  function ftDemSegments(tiers, overDays) {
+    const segs = [];
+    let lower = 1;
+    for (const [upper, rate] of tiers) {
+      if (lower > overDays) break;
+      const days = Math.min(overDays, upper) - lower + 1;
+      segs.push({ lower, upper, days, rate });
+      lower = upper + 1;
+    }
+    return segs;
+  }
+  const ftTierLabel = g => g.upper === Infinity ? (g.lower === 1 ? "" : `${g.lower}~ 구간 `) : `${g.lower}~${g.upper} 구간 `;
+  // 날짜 짧게: 11/10(화)
+  const ftShort = n => { const [, m, d] = ftYmd(n).split("-"); return `${+m}/${+d}(${FT_WEEKDAYS[ftWeekday(n)]})`; };
+  const ftRange = (a, b) => a === b ? ftShort(a) : `${ftShort(a)} ~ ${ftShort(b)}`;
+
+  // 예상 비용. qty = { s20, s40 } (40 = 40' + 45'). 날짜가 모자라면 해당 칸은 null
+  function freeTimeCost(rule, calc, arrival, release, ret, qty) {
+    const kind = rule.reefer ? "rf" : "gp";
+    const sizes = [["20", qty.s20], ["40", qty.s40]].filter(([, n]) => n > 0);
+    const out = { dem: null, det: null, total: 0 };
+    if (arrival !== null && release !== null && release >= arrival) {
+      const overDays = calc.demOver;                          // 반출기한 다음 날 ~ 반출일
+      const lines = sizes.map(([s, n]) => {
+        // 구간마다 실제 날짜: 초과 k일째 = 반출기한 + k
+        const segs = ftDemSegments(FT_RATES.dem[kind + s], overDays)
+          .map(g => ({ ...g, fromDay: calc.demEnd + g.lower, toDay: calc.demEnd + g.lower + g.days - 1 }));
+        const per = segs.reduce((t, g) => t + g.days * g.rate, 0);
+        return { size: s, n, segs, per, amount: per * n };
+      });
+      out.dem = { days: overDays, lines, amount: lines.reduce((t, l) => t + l.amount, 0) };
+      out.total += out.dem.amount;
+    }
+    if (release !== null && ret !== null && ret >= release) {
+      const days = freeTimeDetOver(calc, ret);
+      const lines = sizes.map(([s, n]) => {
+        const rate = FT_RATES.det[kind + s];
+        return { size: s, n, days, rate, per: days * rate, amount: days * rate * n };
+      });
+      out.det = { days, lines, amount: lines.reduce((t, l) => t + l.amount, 0) };
+      out.total += out.det.amount;
+    }
+    return out;
+  }
+
+  function ftSizeLabel(rule, s) { return rule.reefer ? `${s}RF` : (s === "40" ? "40'·45'" : "20'"); }
+
+  // 예상 비용 표 (HTML)
+  function freeTimeCostHtml(rule, cost, qty) {
+    if (!(qty.s20 > 0 || qty.s40 > 0)) {
+      return `<div class="ft-muted">컨테이너 수량을 입력하면 비용을 계산합니다</div>`;
+    }
+    if (!cost.dem && !cost.det) {
+      return `<div class="ft-muted">반출일 · 반납일을 입력하면 비용을 계산합니다</div>`;
+    }
+    const rows = [];
+    const add = (label, part, detail) => {
+      if (!part) return;
+      if (part.days === 0) {
+        rows.push(`<tr><th>${label}</th><td colspan="2" class="ft-cost-none">초과 없음</td><td class="ft-cost-amt">${ftWon(0)}</td></tr>`);
+        return;
+      }
+      part.lines.forEach((l, i) => {
+        rows.push(`<tr><th>${i === 0 ? label : ""}</th><td class="ft-cost-size">${ftSizeLabel(rule, l.size)} × ${l.n}</td><td class="ft-cost-calc">${detail(l)}</td><td class="ft-cost-amt">${ftWon(l.amount)}</td></tr>`);
+      });
+    };
+    add("DEM", cost.dem, l => l.segs.map(g => `<div class="ft-seg">${ftTierLabel(g)}<span class="ft-seg-date">${ftRange(g.fromDay, g.toDay)}</span> ${g.days}일 × ${g.rate.toLocaleString("ko-KR")}</div>`).join("") + (l.n > 1 ? `<span class="ft-cost-x"> (1대 ${ftWon(l.per)} × ${l.n})</span>` : ""));
+    add("DET", cost.det, l => `${l.days}일 × ${l.rate.toLocaleString("ko-KR")}` + (l.n > 1 ? `<span class="ft-cost-x"> (1대 ${ftWon(l.per)} × ${l.n})</span>` : ""));
+    const pending = !cost.dem ? "DEM 은 반출일 · 입항일을 입력하면 더해집니다" : !cost.det ? "DET 는 반납일을 입력하면 더해집니다" : "";
+    return `<table class="ft-cost-table"><tbody>${rows.join("")}</tbody>
+      <tfoot><tr><th>합계</th><td colspan="2" class="ft-cost-note">${pending}</td><td class="ft-cost-amt ft-cost-total">${ftWon(cost.total)}</td></tr></tfoot></table>`;
+  }
+
   // 오늘 기준 남은 날 표시
   function ftDueTag(end, today, mondayFree) {
     const diff = end - today;
@@ -8584,38 +8759,67 @@
     const demEl = card.querySelector(".ft-dem"), detEl = card.querySelector(".ft-det"), notesEl = card.querySelector(".ft-notes");
     const arrival = ftInputDay(card.querySelector(".ft-arrival").value);
     const release = ftInputDay(card.querySelector(".ft-release").value);
+    const ret = ftInputDay(card.querySelector(".ft-return").value);
+    const qtyOf = cls => Math.max(0, parseInt(card.querySelector(cls).value, 10) || 0);
+    const qty = { s20: qtyOf(".ft-q20"), s40: qtyOf(".ft-q40") };
+    const costEl = card.querySelector(".ft-cost");
     const today = ftToday();
     const notes = [];
     card.querySelector(".ft-arrival-wd").textContent = arrival === null ? "" : FT_WEEKDAYS[ftWeekday(arrival)];
     card.querySelector(".ft-release-wd").textContent = release === null ? "" : FT_WEEKDAYS[ftWeekday(release)];
+    card.querySelector(".ft-return-wd").textContent = ret === null ? "" : FT_WEEKDAYS[ftWeekday(ret)];
+
+    const demFreeEl = card.querySelector(".ft-dem-free"), detFreeEl = card.querySelector(".ft-det-free");
+    const demStEl = card.querySelector(".ft-dem-status"), detStEl = card.querySelector(".ft-det-status");
+    const status = t => t ? `<span class="ft-st ${t.cls}">${t.text}</span>` : "";
 
     if (rule.invalid) {
       demEl.innerHTML = detEl.innerHTML = `<span class="ft-muted">FREE TIME 시트 값(${ftEsc(rule.raw)})을 확인해 주세요</span>`;
+      demFreeEl.textContent = detFreeEl.textContent = "";
+      demStEl.innerHTML = detStEl.innerHTML = "";
       notesEl.innerHTML = "";
+      costEl.innerHTML = "";
       return;
     }
     const c = freeTimeCalc(rule, arrival, release);
 
+    // DEM (반출)
+    demFreeEl.innerHTML = c.satPlus
+      ? `프리타임 <b>${c.dem}일</b> <span class="ft-tag ex" title="토요일 입항 · DEM 1일 추가 (${rule.dem} → ${c.dem}일)">토+1</span>`
+      : `프리타임 <b>${rule.dem}일</b>`;
     if (arrival === null) {
       demEl.innerHTML = `<span class="ft-muted">입항일을 입력하면 계산됩니다</span>`;
+      demStEl.innerHTML = "";
     } else {
       let tag;
       if (release === null) tag = ftDueTag(c.demEnd, today, false);
-      else if (c.demOver > 0) tag = { text: `반출기한 ${c.demOver}일 초과`, cls: "bad" };
+      else if (c.demOver > 0) tag = { text: `${c.demOver}일 초과`, cls: "bad" };
       else tag = { text: "기한 내 반출", cls: "ok" };
-      const ex = c.satPlus ? `<span class="ft-tag ex" title="토요일 입항 · DEM 1일 추가 (${rule.dem} → ${c.dem}일)">토+1</span>` : "";
-      demEl.innerHTML = `<b>${ftLabel(c.demEnd)}</b>${ex}${ftTagHtml(tag)}`;
+      demEl.innerHTML = `<b>${ftLabel(c.demEnd)}</b>`;
+      demStEl.innerHTML = status(tag);
     }
 
+    // DET (반납)
+    detFreeEl.innerHTML = `프리타임 <b>${rule.det}일</b>`;
     if (release === null) {
       detEl.innerHTML = `<span class="ft-muted">반출일을 입력하면 계산됩니다</span>`;
+      detStEl.innerHTML = "";
     } else {
       const ex = c.mondayFree ? `<span class="ft-tag ex" title="일요일 CY 휴무 · ${ftLabel(c.detEnd + 1)} 반납 시 비용 없음 (화요일 반납부터는 일요일 기준으로 초과 계산)">월 반납 시 +1</span>` : "";
-      detEl.innerHTML = `<b>${ftLabel(c.detEnd)}</b>${ex}${ftTagHtml(ftDueTag(c.detEnd, today, c.mondayFree))}`;
+      let tag;
+      if (ret === null || ret < release) tag = ftDueTag(c.detEnd, today, c.mondayFree);
+      else {
+        const over = freeTimeDetOver(c, ret);
+        tag = over > 0 ? { text: `${over}일 초과`, cls: "bad" } : { text: "기한 내 반납", cls: "ok" };
+      }
+      detEl.innerHTML = `<b>${ftLabel(c.detEnd)}</b>${ex}`;
+      detStEl.innerHTML = status(tag);
       if (c.early) notes.push(`<span class="bad">반출일이 입항일보다 빠릅니다</span>`);
+      if (ret !== null && ret < release) notes.push(`<span class="bad">반납일이 반출일보다 빠릅니다</span>`);
     }
     if (rule.extra) notes.push("추가 프리타임 · 토요일 입항 · 일요일 반납 예외 없음");
     notesEl.innerHTML = notes.map(n => `<div>${n}</div>`).join("");
+    costEl.innerHTML = freeTimeCostHtml(rule, freeTimeCost(rule, c, arrival, release, ret, qty), qty);
   }
 
   function freeTimeRenderCards(items, notice) {
@@ -8624,13 +8828,22 @@
     RESULT_EL.style.whiteSpace = "";
     RESULT_EL.style.fontSize = "";
     RESULT_EL.style.fontWeight = "";
+    // 날짜칸(숫자 8자리 입력 + 달력 아이콘 + 요일)
+    const dateBox = (cls, value) => `<span class="ft-val"><span class="ft-datebox"><input type="text" class="ft-date ${cls}" inputmode="numeric" autocomplete="off" placeholder="YYYYMMDD" value="${value || ""}" /><button type="button" class="ft-cal" tabindex="-1" title="달력에서 선택"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg></button><input type="date" class="ft-picker" tabindex="-1" aria-hidden="true" /></span><span class="ft-wd ${cls}-wd"></span></span>`;
     RESULT_EL.innerHTML = (notice ? `<div class="ft-notice">${notice}</div>` : "") + items.map(it => {
       const r = it.rule;
-      const ft = r.invalid ? r.raw : `${r.dem}+${r.det}`;
+      const q = it.qty || { s20: 0, s40: 0 };
+      // 프리타임 배지: 기본(무채색) · 추가(청회색) 를 크게, DEM · DET 일수를 바로 읽히게
+      const badge = r.invalid
+        ? `<span class="ft-badge extra"><span class="ft-badge-kind">추가 프리타임</span><span class="ft-badge-val">${ftEsc(r.raw)}</span></span>`
+        : `<span class="ft-badge ${r.extra ? "extra" : "base"}"><span class="ft-badge-kind">${r.extra ? "추가 프리타임" : "기본 프리타임"}</span><span class="ft-badge-val">DEM ${r.dem} · DET ${r.det}</span></span>`;
       return `<div class="ft-card">
         <div class="ft-head">
-          <span class="ft-bl">${ftEsc(it.bl)}</span>
-          <span class="ft-meta">${r.reefer ? "냉동 · " : ""}${r.extra ? `<span class="ft-extra">추가 ${ftEsc(ft)}</span>` : `기본 ${ftEsc(ft)}`}</span>
+          <div class="ft-head-main">
+            <span class="ft-bl">${ftEsc(it.bl)}</span>
+            ${r.reefer ? `<span class="ft-chip">냉동</span>` : ""}
+          </div>
+          ${badge}
         </div>
         <div class="ft-sub">${[
           `${ftEsc(it.voyage)} 항차`,
@@ -8638,15 +8851,34 @@
           ftEsc(it.consignee),
           it.fromDb ? "운임 데이터" : "운임 데이터 없음 · 직접 입력",
         ].filter(Boolean).join(" · ")}</div>
-        <div class="ft-grid">
-          <span class="ft-key">입항일</span>
-          <span class="ft-val"><span class="ft-datebox"><input type="text" class="ft-date ft-arrival" inputmode="numeric" autocomplete="off" placeholder="YYYYMMDD" value="${it.ioDate}" /><button type="button" class="ft-cal" tabindex="-1" title="달력에서 선택"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg></button><input type="date" class="ft-picker" tabindex="-1" aria-hidden="true" /></span><span class="ft-wd ft-arrival-wd"></span></span>
-          <span class="ft-key">반출기한</span><span class="ft-val ft-dem"></span>
-          <span class="ft-key">반출일</span>
-          <span class="ft-val"><span class="ft-datebox"><input type="text" class="ft-date ft-release" inputmode="numeric" autocomplete="off" placeholder="YYYYMMDD" /><button type="button" class="ft-cal" tabindex="-1" title="달력에서 선택"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg></button><input type="date" class="ft-picker" tabindex="-1" aria-hidden="true" /></span><span class="ft-wd ft-release-wd"></span></span>
-          <span class="ft-key">반납기한</span><span class="ft-val ft-det"></span>
+        <div class="ft-top">
+          <div class="ft-field"><span class="ft-key">입항일</span>${dateBox("ft-arrival", it.ioDate)}</div>
+          <div class="ft-field"><span class="ft-key">컨테이너</span>
+            <span class="ft-val ft-qty">
+              <label>${r.reefer ? "20RF" : "20'"}<input type="text" class="ft-q20" inputmode="numeric" maxlength="3" autocomplete="off" value="${q.s20}" /></label>
+              <label>${r.reefer ? "40RF" : "40'·45'"}<input type="text" class="ft-q40" inputmode="numeric" maxlength="3" autocomplete="off" value="${q.s40}" /></label>
+            </span>
+          </div>
+        </div>
+        <div class="ft-cols">
+          <section class="ft-col">
+            <div class="ft-col-head"><span class="ft-col-title">DEM <small>반출</small></span><span class="ft-col-free ft-dem-free"></span></div>
+            <div class="ft-row"><span class="ft-key">반출기한</span><span class="ft-val ft-dem"></span></div>
+            <div class="ft-row"><span class="ft-key">반출일</span>${dateBox("ft-release", "")}</div>
+            <div class="ft-row ft-status-row"><span class="ft-key"></span><span class="ft-dem-status"></span></div>
+          </section>
+          <section class="ft-col">
+            <div class="ft-col-head"><span class="ft-col-title">DET <small>반납</small></span><span class="ft-col-free ft-det-free"></span></div>
+            <div class="ft-row"><span class="ft-key">반납기한</span><span class="ft-val ft-det"></span></div>
+            <div class="ft-row"><span class="ft-key">반납일</span>${dateBox("ft-return", "")}</div>
+            <div class="ft-row ft-status-row"><span class="ft-key"></span><span class="ft-det-status"></span></div>
+          </section>
         </div>
         <div class="ft-notes"></div>
+        <div class="ft-cost-wrap">
+          <div class="ft-cost-title">예상 비용 <span class="ft-muted">Storage Charge 요율표 · 컨테이너 1대 1일 단가</span></div>
+          <div class="ft-cost"></div>
+        </div>
       </div>`;
     }).join("");
     RESULT_EL.querySelectorAll(".ft-card").forEach((card, i) => {
@@ -8684,6 +8916,16 @@
           update();
         });
       });
+      // 컨테이너 수량: 숫자칸(위아래 화살표 · 마우스 휠로 값이 바뀌는 문제) 대신 글자칸 + 숫자만 받기
+      card.querySelectorAll(".ft-q20, .ft-q40").forEach(el => {
+        el.addEventListener("input", () => {
+          const digits = el.value.replace(/\D/g, "").slice(0, 3);
+          if (el.value !== digits) el.value = digits;
+          update();
+        });
+        el.addEventListener("blur", () => { if (el.value === "") el.value = "0"; });
+        el.addEventListener("focus", () => el.select());
+      });
       update();
     });
   }
@@ -8716,7 +8958,7 @@
       try {
         const { data, error } = await supabaseClient
           .from("freight_records")
-          .select("bl_no, io_date, consignee")
+          .select("bl_no, io_date, consignee, twenty, forty, forty_five")
           .ilike("bl_no", `%${key}%`)
           .limit(20);
         if (error) dbFailed = true; else rows = data || [];
@@ -8728,7 +8970,9 @@
     rows.forEach(r => {
       const bl = String(r.bl_no || "").trim().toUpperCase();
       const k = ftKey(bl);
-      if (k && endRe.test(k)) found.set(k, { bl, ioDate: ftIoDateToYmd(r.io_date), consignee: String(r.consignee || "").trim(), fromDb: true });
+      const num = v => Math.max(0, parseInt(String(v || "").replace(/,/g, ""), 10) || 0);
+      const qty = { s20: num(r.twenty), s40: num(r.forty) + num(r.forty_five) }; // 45' 는 40' 요율
+      if (k && endRe.test(k)) found.set(k, { bl, ioDate: ftIoDateToYmd(r.io_date), consignee: String(r.consignee || "").trim(), fromDb: true, qty });
     });
     freeTimeList.forEach(it => {
       const k = ftKey(it.bl);
