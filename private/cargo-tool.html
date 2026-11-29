@@ -832,6 +832,96 @@
       display: none;
     }
 
+    /* 내 안내 문구 (화면에서 추가 · 수정, 이 브라우저에만 저장) */
+    #noticeGuideArea .notice-my-tag {
+      font-style: normal;
+      font-size: 11px;
+      font-weight: 500;
+      opacity: 0.55;
+      margin-left: 4px;
+    }
+
+    #noticeGuideArea .my-notice.open p {
+      cursor: text;
+    }
+
+    /* 문구 추가: 더하기 아이콘 (다른 아이콘 버튼과 같은 32px) */
+    #noticeGuideArea .notice-add-btn {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      margin-top: 10px;
+    }
+
+    #noticeGuideArea .notice-add-btn svg {
+      flex: none;
+      width: 17px;
+      height: 17px;
+    }
+
+    #noticeGuideArea .notice-editor {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed #ccc;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    #noticeGuideArea .notice-editor + .sentence-block {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed #ccc;
+    }
+
+    .dark-mode #noticeGuideArea .notice-editor,
+    .dark-mode #noticeGuideArea .notice-editor + .sentence-block {
+      border-top-color: #444;
+    }
+
+    #noticeGuideArea .notice-editor-title {
+      width: 100%;
+      box-sizing: border-box;
+      font-weight: 600;
+    }
+
+    #noticeGuideArea .notice-editor-body {
+      width: 100%;
+      min-height: 0;
+      height: auto;
+      margin-bottom: 0;
+      box-sizing: border-box;
+      padding: 8px 10px;
+      font: inherit;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    #noticeGuideArea .notice-editor-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    #noticeGuideArea .notice-editor-hint {
+      margin-left: auto;
+      font-size: 12px;
+      opacity: 0.55;
+    }
+
+    #noticeGuideArea .notice-editor-actions button {
+      padding: 6px 14px;
+      font-size: 13px;
+    }
+
+    #noticeGuideArea .notice-editor-del {
+      color: #c62828;
+    }
+
+    .dark-mode #noticeGuideArea .notice-editor-del {
+      color: #ef9a9a;
+    }
+
     /* 안내 문구 카드 - 인보이스 · 이체 금액 불일치 메일 */
     #invoiceDiffSection {
       margin-top: 12px;
@@ -8980,7 +9070,91 @@ TEL : 032-886-3051 FAX : 032-886-3050
 TEL : 032-770-8904
 FAX : 032-770-8925` }
   ];
-  const noticeGuideOpen = new Set(); // 펼친 안내 문구 제목 (입력할 때마다 다시 그려도 펼친 상태 유지)
+  const noticeGuideOpen = new Set(); // 펼친 안내 문구 (입력할 때마다 다시 그려도 펼친 상태 유지)
+
+  // ── 내 안내 문구 (화면에서 추가 · 수정, 이 브라우저에만 저장) ─────────
+  // 공통 문구는 위 noticeGuides(코드)에, 개인 문구는 localStorage 'myNoticeGuides' = [{ id, title, body }]
+  const MY_NOTICE_KEY = 'myNoticeGuides';
+  let noticeGuideEditing = false; // 편집칸이 열려 있으면 항차 입력 등으로 다시 그리지 않음(쓰던 내용 보호)
+
+  function loadMyNotices() {
+    try {
+      const list = JSON.parse(localStorage.getItem(MY_NOTICE_KEY) || '[]');
+      return Array.isArray(list) ? list.filter(n => n && n.id && typeof n.title === 'string' && typeof n.body === 'string') : [];
+    } catch (e) { return []; }
+  }
+
+  function saveMyNotices(list) {
+    try {
+      localStorage.setItem(MY_NOTICE_KEY, JSON.stringify(list));
+      return true;
+    } catch (e) {
+      alert('문구를 저장하지 못했습니다. 브라우저 저장 공간을 확인해 주세요.');
+      return false;
+    }
+  }
+
+  function closeNoticeEditor() {
+    noticeGuideEditing = false;
+    updateSentences();
+  }
+
+  // 편집칸: id 가 있으면 그 문구 고치기, 없으면 새 문구. target 자리에 편집칸을 넣음
+  function openNoticeEditor(id, target) {
+    if (noticeGuideEditing) return;
+    const list = loadMyNotices();
+    const cur = id ? list.find(n => n.id === id) : null;
+    if (id && !cur) return;
+    noticeGuideEditing = true;
+
+    const box = document.createElement('div');
+    box.className = 'notice-editor';
+    box.innerHTML = `
+      <input type="text" class="notice-editor-title" maxlength="60" placeholder="제목 (예: 부산 기본 정보)" autocomplete="off" />
+      <textarea class="notice-editor-body" placeholder="복사할 문구를 입력하세요"></textarea>
+      <div class="notice-editor-actions">
+        ${cur ? '<button type="button" class="notice-editor-del">삭제</button>' : ''}
+        <span class="notice-editor-hint">Ctrl + Enter 저장 · Esc 취소</span>
+        <button type="button" class="notice-editor-cancel">취소</button>
+        <button type="button" class="notice-editor-save">저장</button>
+      </div>`;
+    const titleEl = box.querySelector('.notice-editor-title');
+    const bodyEl = box.querySelector('.notice-editor-body');
+    titleEl.value = cur ? cur.title : '';
+    bodyEl.value = cur ? cur.body : '';
+    bodyEl.rows = Math.min(20, Math.max(5, bodyEl.value.split('\n').length + 1));
+
+    const save = () => {
+      const title = titleEl.value.trim();
+      const body = bodyEl.value.replace(/\s+$/, '');
+      if (!title) { alert('제목을 입력해 주세요.'); titleEl.focus(); return; }
+      if (!body.trim()) { alert('문구 내용을 입력해 주세요.'); bodyEl.focus(); return; }
+      const now = loadMyNotices();
+      if (cur) {
+        const n = now.find(x => x.id === cur.id);
+        if (n) { n.title = title; n.body = body; }
+      } else {
+        const newId = 'n' + Date.now().toString(36);
+        now.push({ id: newId, title, body });
+        noticeGuideOpen.add('my:' + newId); // 새로 추가한 문구는 펼쳐서 보여 줌
+      }
+      if (saveMyNotices(now)) closeNoticeEditor();
+    };
+    box.querySelector('.notice-editor-save').onclick = save;
+    box.querySelector('.notice-editor-cancel').onclick = closeNoticeEditor;
+    const delBtn = box.querySelector('.notice-editor-del');
+    if (delBtn) delBtn.onclick = () => {
+      if (!confirm(`'${cur.title}' 문구를 삭제할까요?\n삭제하면 되돌릴 수 없습니다.`)) return;
+      if (saveMyNotices(loadMyNotices().filter(x => x.id !== cur.id))) closeNoticeEditor();
+    };
+    box.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { e.preventDefault(); closeNoticeEditor(); }
+      else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); save(); }
+    });
+
+    target.replaceWith(box);
+    (cur ? bodyEl : titleEl).focus();
+  }
 
   function updateSentences() {
     const voyage = document.getElementById("voyage").value.trim() || "___";
@@ -9001,15 +9175,21 @@ FAX : 032-770-8925` }
       { id: "extendedSentenceArea1", tpls: extendedTemplates1, html: true },
 
       { id: "disembarkationCodeArea", tpls: disembarkationCodes, isCode: true },
-      { id: "noticeGuideArea", tpls: noticeGuides }
+      {
+        id: "noticeGuideArea",
+        tpls: [...noticeGuides, ...loadMyNotices().map(n => ({ title: n.title, tpl: () => n.body, myId: n.id }))]
+      }
     ];
 
     areas.forEach(area => {
+      if (area.id === "noticeGuideArea" && noticeGuideEditing) return; // 편집 중에는 그대로 둠
       const container = document.getElementById(area.id);
       container.innerHTML = "";
       area.tpls.forEach(item => {
         const tpl = typeof item === "function" ? item : item.tpl;
         const title = typeof item === "function" ? "" : item.title;
+        const myId = typeof item === "function" ? "" : (item.myId || "");
+        const openKey = myId ? "my:" + myId : title;
         const div = document.createElement("div");
         div.className = "sentence-block";
         const btn = document.createElement("button");
@@ -9045,12 +9225,22 @@ FAX : 032-770-8925` }
             div.classList.toggle("open", open);
             head.setAttribute("aria-expanded", open ? "true" : "false");
           };
-          setOpen(noticeGuideOpen.has(title));
+          setOpen(noticeGuideOpen.has(openKey));
           head.onclick = () => {
             const open = !div.classList.contains("open");
-            if (open) noticeGuideOpen.add(title); else noticeGuideOpen.delete(title);
+            if (open) noticeGuideOpen.add(openKey); else noticeGuideOpen.delete(openKey);
             setOpen(open);
           };
+          if (myId) {
+            // 내 문구: '내 문구' 표시 · 문구 더블클릭으로 고치기
+            div.classList.add("my-notice");
+            const tag = document.createElement("em");
+            tag.className = "notice-my-tag";
+            tag.textContent = "내 문구";
+            head.appendChild(tag);
+            p.title = "더블클릭하면 고칠 수 있습니다";
+            p.ondblclick = () => openNoticeEditor(myId, div);
+          }
           body.appendChild(head);
           body.appendChild(p);
           div.appendChild(body);
@@ -9059,6 +9249,17 @@ FAX : 032-770-8925` }
         }
         container.appendChild(div);
       });
+      if (area.id === "noticeGuideArea") {
+        // 문구 추가: 더하기 아이콘 (마우스를 올리면 '문구 추가')
+        const add = document.createElement("button");
+        add.type = "button";
+        add.className = "icon-btn notice-add-btn";
+        add.title = "문구 추가";
+        add.setAttribute("aria-label", "문구 추가");
+        add.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>';
+        add.onclick = () => openNoticeEditor(null, add);
+        container.appendChild(add);
+      }
     });
     updateInvoiceDiff();
   }
