@@ -4020,6 +4020,7 @@
     .dark-mode #fcViewExtract tr.fc-ts-notYet td { background: #33290f; }
     .dark-mode #fcViewExtract tr.fc-ts-notYet td.fc-ts-cell, .dark-mode #fcViewExtract td.fc-ts-state.wait { color: #fcd34d !important; }
     .fc-china-tab-badge { margin-left: 6px; font-size: 11px; font-weight: 700; color: #fff; background: #dc2626; border-radius: 999px; padding: 1px 7px; }
+    .fc-china-tab-badge.wait { color: #78350f; background: #fcd34d; }
     .dark-mode .fc-china-panel { border-bottom-color: #333; }
     .dark-mode .fc-china-title { color: #e2e8f0; }
     .dark-mode .fc-china-info { color: #9aa4b2; }
@@ -6228,7 +6229,7 @@
                   과거 불일치 (<span id="fcTabCountHistory">0</span>)
                 </button>
                 <button type="button" class="fc-filter-btn" id="fcTabBtnExtract" onclick="filterFreightCheckView('extract', this)">
-                  T/S & THC21 (<span id="fcTabCountExtract">0</span>)<span id="fcTabChinaMismatch" class="fc-china-tab-badge" style="display: none;"></span>
+                  T/S & THC21 (<span id="fcTabCountExtract">0</span>)<span id="fcTabChinaMismatch" class="fc-china-tab-badge" style="display: none;"></span><span id="fcTabChinaNotYet" class="fc-china-tab-badge wait" style="display: none;"></span>
                 </button>
                 <button type="button" class="fc-filter-btn" id="fcTabBtnAll" onclick="filterFreightCheckView('all', this)">
                   전체 B/L (<span id="fcTabCountAll">0</span>)
@@ -15313,13 +15314,13 @@ FAX : 032-770-8925` }
         };
       });
 
-      // 처음 보여 줄 탭: 문제가 있는 탭을 왼쪽부터 (자체 오류 → 과거 불일치 → T/S 중국 목록 불일치), 없으면 전체 B/L
+      // 처음 보여 줄 탭: 문제가 있는 탭을 왼쪽부터 (자체 오류 → 과거 불일치 → T/S 중국 목록 불일치 · 아직 미입력), 없으면 전체 B/L
       const chinaCmp = fcCompareChinaTs();
       if (g_fcInternalErrors.length > 0) {
         g_fcCurrentFilter = 'internal';
       } else if (g_fcDiscrepancies.length > 0) {
         g_fcCurrentFilter = 'history';
-      } else if (chinaCmp && chinaCmp.counts.mismatch > 0) {
+      } else if (chinaCmp && (chinaCmp.counts.mismatch > 0 || chinaCmp.counts.notYet > 0)) {
         g_fcCurrentFilter = 'extract';
       } else {
         g_fcCurrentFilter = 'all';
@@ -15393,6 +15394,13 @@ FAX : 032-770-8925` }
     const n = cmp ? cmp.counts.mismatch : 0;
     tChina.style.display = n > 0 ? '' : 'none';
     tChina.textContent = n > 0 ? `T/S 불일치 ${n}` : '';
+    // 아직 미입력(중국 목록에만 있고 붙여넣은 데이터에 B/L 없음)도 중요한 정보라 따로 표시
+    const tNotYet = document.getElementById('fcTabChinaNotYet');
+    const w = cmp ? cmp.counts.notYet : 0;
+    if (tNotYet) {
+      tNotYet.style.display = w > 0 ? '' : 'none';
+      tNotYet.textContent = w > 0 ? `미입력 ${w}` : '';
+    }
   }
 
   // 9. 결과 서브 탭 뷰 전환
