@@ -1318,12 +1318,13 @@
   }, { cls: 'trunc w-s', csv: (v, r) => notifyList(r) });
 
   // 누적 비중(파레토): 표 정렬 · 검색과 상관없이 TEU 많은 순으로 위에서부터 더한 TEU 비중
+  // TEU 가 같을 때 순서는 표의 TEU 정렬(sortRows: 같으면 키 순)과 같아야 기본 표에서 누적이 위에서 아래로 늘어난다
   const cumCol = C('cum', '누적 비중', (v) => `${nf1.format(v * 100)}%`, {
     num: true, noSum: true, csv: (v) => (v * 100).toFixed(2),
   });
   function withCumShare(rows, totalTeu) {
     let acc = 0;
-    [...rows].sort((a, b) => b.teu - a.teu || b.bl - a.bl || String(a.name).localeCompare(String(b.name)))
+    [...rows].sort((a, b) => b.teu - a.teu || byKey(a, b))
       .forEach((r) => { acc += Number(r.teu) || 0; r.cum = totalTeu ? acc / totalTeu : 0; });
     return rows;
   }
