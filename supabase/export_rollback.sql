@@ -35,6 +35,7 @@ drop function if exists public.dash_options_of(text);
 -- 특송 도착지 (export-v1 뒤에 추가. ACT 자가 장치장 목록 ex_act_bl 의 데이터는 남김)
 drop function if exists public.dash_ex_act_replace(jsonb);
 drop function if exists public.dash_ex_dest(text, text, text);
+drop function if exists public.dash_sailing(jsonb);  -- 운항 기준 항차 (2026-12-10, 수출과 무관하지만 before-export 에는 없음)
 do $$
 begin
   if to_regclass('public.ex_act_bl') is not null then

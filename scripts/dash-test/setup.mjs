@@ -1,5 +1,6 @@
 // Supabase 흉내 PGlite DB(pgdata/)를 만들고, cargo-tool.html 의 실제 업로드 매핑 코드로 엑셀을 올린 뒤 dashboard.sql 을 실행한다.
-// 사용: node setup.mjs <운임엑셀.xlsx>   (엑셀에는 실제 업체 정보가 있으므로 저장소에 넣지 않는다)
+// 사용: node setup.mjs <운임엑셀.xlsx> [<운임엑셀2.xlsx> ...]   (여러 달 엑셀을 함께 올릴 수 있음. 엑셀에는 실제 업체 정보가 있으므로 저장소에 넣지 않는다)
+//   DASH_DB=폴더이름 : pgdata 대신 그 폴더에 만든다
 import { PGlite } from '@electric-sql/pglite';
 import * as XLSX from 'xlsx';
 import fs from 'fs';
@@ -8,8 +9,8 @@ import { fileURLToPath } from 'url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const TOOL = path.resolve(HERE, '../..'); // 저장소 루트
-const XLSX_PATH = process.argv[2];
-if (!XLSX_PATH) { console.error('사용법: node setup.mjs <운임엑셀.xlsx>'); process.exit(1); }
+const XLSX_PATHS = process.argv.slice(2);
+if (!XLSX_PATHS.length) { console.error('사용법: node setup.mjs <운임엑셀.xlsx> [...]'); process.exit(1); }
 const html = fs.readFileSync(TOOL + '/private/cargo-tool.html', 'utf8').replace(/\r\n/g, '\n');
 
 // 1) 업로드 매핑 코드 추출
@@ -22,14 +23,16 @@ const recCode = html.slice(recStart, recEnd);
 const toItems = new Function('jsonData', `return ${mapCode};`);
 const toRecords = new Function('freightDataList', 'user', `${recCode}; return validRecords;`);
 
-const wb = XLSX.read(fs.readFileSync(XLSX_PATH), { type: 'buffer' });
-const jsonData = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '', raw: false });
+const jsonData = XLSX_PATHS.flatMap((p) => {
+  const wb = XLSX.read(fs.readFileSync(p), { type: 'buffer' });
+  return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '', raw: false });
+});
 const items = toItems(jsonData);
 const records = toRecords(items, { email: 'junhong2579@gmail.com' });
 console.log('excel rows', jsonData.length, 'records', records.length);
 console.log('sample', JSON.stringify(records[0]).slice(0, 400));
 
-const dir = path.join(HERE, 'pgdata');
+const dir = path.join(HERE, process.env.DASH_DB || 'pgdata');
 await fs.promises.rm(dir, { recursive: true, force: true }); // Node 24 의 rmSync 는 한글 경로(바탕 화면)에서 멈춤
 const db = new PGlite(dir);
 

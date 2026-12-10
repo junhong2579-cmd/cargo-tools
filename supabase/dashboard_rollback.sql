@@ -47,6 +47,7 @@ drop function if exists
   public.dash_detail(jsonb, jsonb),
   public.dash_summary(jsonb),
   public.dash_totals(jsonb),
+  public.dash_sailing(jsonb),
   public.dash_options(),
   public.dash_meta(),
   public.dash_qc(public.dash_rows, text),

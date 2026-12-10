@@ -629,6 +629,18 @@ begin
       || jsonb_build_object('byDir', jsonb_build_object('OUT', public.dash_options_of('OUT'), 'ALL', public.dash_options_of('ALL')));
 end $$;
 
+-- 운항 기준 항차: 조회 기간 · 수입/수출 구분만 적용하고 업체 · 환적 · 냉동 등 다른 조건은 무시한 [월, 항차 번호] 목록.
+--   월 평균 · 항차 평균 · 선복 대비의 분모 (조건을 걸어도 그 화물이 없던 달 · 항차까지 셈). 2026-12-10 사용자 확정
+--   항차 번호 = 끝 영문을 뗀 값 (수입 1158E · 수출 1158W = 1158 한 항차, 전체 보기에서도 왕복 한 번을 한 항차로)
+--   월 = 그 항차의 (기간 안) 가장 이른 입항일의 달. 수입 9/30 · 수출 10/1 처럼 달을 넘는 항차도 한 달에만 셈
+create or replace function public.dash_sailing(f jsonb) returns table (m text, vno text)
+language sql stable set search_path = public as $$
+  select to_char(min(x.d), 'YYYY-MM'), regexp_replace(x.voyage, '[A-Za-z]+$', '')
+  from public.dash_filter(jsonb_build_object('from', f ->> 'from', 'to', f ->> 'to', 'dir', f ->> 'dir')) x
+  where x.d is not null and x.voyage is not null
+  group by 2
+$$;
+
 -- 조건에 맞는 B/L 전체 합계 (KPI · 청구 항목 · 비율 · 점검 건수)
 create or replace function public.dash_totals(f jsonb) returns jsonb
 language plpgsql stable set search_path = public as $$
@@ -696,7 +708,10 @@ begin
     'exB',     coalesce(sum(teu) filter (where exd = 'B'), 0),
     'exI',     coalesce(sum(teu) filter (where exd = 'I'), 0),
     'exPBl',   count(*) filter (where exd = 'P'), 'exABl', count(*) filter (where exd = 'A'),
-    'exBBl',   count(*) filter (where exd = 'B'), 'exIBl', count(*) filter (where exd = 'I')
+    'exBBl',   count(*) filter (where exd = 'B'), 'exIBl', count(*) filter (where exd = 'I'),
+    -- 운항 기준 (dash_sailing): 조회 기간에 운항한 항차 수 · 개월 수. months · voyages 는 조건에 맞는 화물이 실린 항차 · 달
+    'opVoyages', (select count(distinct s.vno) from public.dash_sailing(f) s),
+    'opMonths',  (select count(distinct s.m) from public.dash_sailing(f) s)
   ) into res
   from public.dash_filter(f) r;
   return res;
@@ -774,7 +789,10 @@ begin
     'notifyOf', coalesce((select jsonb_object_agg(ckey, ns) from (
                   select ckey, jsonb_agg(jsonb_build_array(k, n) order by n desc, k) as ns
                   from (select coalesce(ckey, '') as ckey, coalesce(notify, '') as k, count(*) as n from r group by 1, 2) a
-                  group by ckey) b), '{}'::jsonb)
+                  group by ckey) b), '{}'::jsonb),
+    -- 월별 운항 항차 수 { 'YYYY-MM': n } (dash_sailing, 조건과 무관). 월별 추이 표의 항차 · 항차 평균 TEU · 선복 대비
+    'sailMonths', coalesce((select jsonb_object_agg(s.m, s.n) from (
+                    select m, count(distinct vno) as n from public.dash_sailing(f) group by m) s), '{}'::jsonb)
   ) into res;
   return res || jsonb_build_object('totals', public.dash_totals(f));
 end $$;
@@ -832,12 +850,12 @@ end $$;
 revoke execute on function
   public.dash_meta(), public.dash_options(), public.dash_totals(jsonb), public.dash_summary(jsonb),
   public.dash_detail(jsonb, jsonb), public.dash_filter(jsonb), public.dash_can_read(), public.dash_assert(), public.dash_is_admin(),
-  public.dash_meta_of(text), public.dash_options_of(text), public.dash_ex_act_replace(jsonb)
+  public.dash_meta_of(text), public.dash_options_of(text), public.dash_ex_act_replace(jsonb), public.dash_sailing(jsonb)
   from public, anon;
 grant execute on function
   public.dash_meta(), public.dash_options(), public.dash_totals(jsonb), public.dash_summary(jsonb),
   public.dash_detail(jsonb, jsonb), public.dash_filter(jsonb), public.dash_can_read(), public.dash_assert(), public.dash_is_admin(),
-  public.dash_meta_of(text), public.dash_options_of(text), public.dash_ex_act_replace(jsonb)
+  public.dash_meta_of(text), public.dash_options_of(text), public.dash_ex_act_replace(jsonb), public.dash_sailing(jsonb)
   to authenticated;
 -- 특송 도착지 계산은 트리거 · 목록 바꾸기 안에서만 씀
 revoke execute on function public.dash_ex_dest(text, text, text) from public, anon, authenticated;

@@ -16,4 +16,7 @@ node_modules
 scripts/dash-test/pgdata/
 scripts/dash-test/pgrb/
 scripts/dash-test/pgex/
+scripts/dash-test/pg12/
+scripts/dash-test/pgall/
+scripts/dash-test/pgsail/
 scripts/dash-test/shots/

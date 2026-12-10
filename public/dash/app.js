@@ -41,9 +41,16 @@
   const subsetParts = (k, sample) => (k === 'rf' ? RF_TEU : k === 'ex' && sample && sample.exP !== undefined ? EX_TEU : null);
   // 컨테이너 규격별 수량 카드: 규격(cntrCols 이름)별 색
   const CNTR_COLORS = { "20'": COLORS.navy300, "40'": COLORS.navy700, "45'": COLORS.gold, '20RF': '#5b7fa6', '40RF': '#3d5a50' };
-  // 선복량: 이론 313 TEU, 실무 최대 304 TEU → 선복 대비 = TEU ÷ (항차 수 × 304)
+  // 선복량: 이론 313 TEU, 실무 최대 304 TEU → 선복 대비 = TEU ÷ (운항 항차 × 304, 전체 보기는 수입 · 수출 두 번)
   const SHIP_CAP = 304;
-  const capPct = (g) => fmt.pct(g.teu || 0, (g.voyages || 0) * SHIP_CAP);
+  /** 운항 기준 항차 · 개월 (2026-12-10 사용자 확정): 조회 기간 · 수입/수출 구분만 보고 업체 · 환적 · 냉동 등 조건은 무시한 값.
+      평균 · 선복 대비의 분모. 화물이 실린 항차 · 달(voyages · months)은 조건을 걸었을 때 '실린 항차'(선적 빈도)로만 보여 준다.
+      예전 SQL(opVoyages 없음)이면 실린 값을 그대로 쓴다 */
+  const opV = (x) => (x.opVoyages ?? x.voyages) || 0;
+  const opM = (x) => (x.opMonths ?? x.months) || 0;
+  /** 선복 대비의 분모가 되는 편도 항차 수: 합계 · 월 = 운항 항차(전체 보기는 × 2), 항차별 줄 = 그 줄의 항차(1) */
+  const capLegs = (x) => (x.opVoyages != null ? x.opVoyages * (x.legs || 1) : x.voyages || 0);
+  const capPct = (g) => fmt.pct(g.teu || 0, capLegs(g) * SHIP_CAP);
   // 공컨 이송 컨테이너 종류 · 사이즈: [dash_summary 필드(개수), 이름, TEU 배수, 색]
   const MT_TYPES = [['mt20', "20'", 1, COLORS.navy300], ['mt40', "40'", 2, COLORS.navy700], ['mt45', "45'", 2, COLORS.gold],
     ['mtR20', '20RF (냉동)', 1, '#5b7fa6'], ['mtR40', '40RF (냉동)', 2, '#3d5a50']];
@@ -203,10 +210,18 @@
     const e20 = o.e20 || 0, e40 = o.e40 || 0, e45 = o.e45 || 0;
     return { ...o, c20: o.c20 - e20, c40: o.c40 - e40, c45: o.c45 - e45, cntr: o.cntr - e20 - e40 - e45 };
   }
-  function expandSummary(res) {
+  /** 운항 기준 칸 붙이기: legs = 전체 보기면 2(수입 · 수출 편도), 월 줄의 opVoyages = 그 달 운항 항차 (sailMonths) */
+  function withSail(t, dir) {
+    return t && t.opVoyages != null ? { ...t, legs: dir === 'ALL' ? 2 : 1 } : t;
+  }
+  function expandSummary(res, dir) {
     const groups = {};
     GROUP_DIMS.forEach((d) => { groups[d] = (res.groups[d] || []).map((a) => stripE(zip(res.fields, a))); });
-    return { t: stripE(res.totals), groups, notifyOf: res.notifyOf || {} };
+    if (res.sailMonths) {
+      const legs = dir === 'ALL' ? 2 : 1;
+      groups.month.forEach((g) => { if (g.key !== NONE) Object.assign(g, { opVoyages: res.sailMonths[g.key] || 0, legs }); });
+    }
+    return { t: withSail(stripE(res.totals), dir), groups, notifyOf: res.notifyOf || {} };
   }
   // 같은 조건을 다시 고르면(필터 해제 · 보고서) 서버에 다시 묻지 않는다.
   const cache = new Map();
@@ -214,7 +229,7 @@
     const key = kind + JSON.stringify(f) + (opt ? JSON.stringify(opt) : '');
     if (!cache.has(key)) {
       if (cache.size >= 40) cache.delete(cache.keys().next().value);
-      const p = api[kind](f, opt).then((r) => (kind === 'summary' ? expandSummary(r) : kind === 'totals' ? stripE(r) : r));
+      const p = api[kind](f, opt).then((r) => (kind === 'summary' ? expandSummary(r, f.dir) : kind === 'totals' ? withSail(stripE(r), f.dir) : r));
       p.catch(() => cache.delete(key));
       cache.set(key, p);
     }
@@ -455,11 +470,13 @@
   /** KPI 카드. get(합계) 으로 값을 구하므로 비교 기간 합계에도 같은 식을 쓴다. trend: 'month' → 월 평균, 'voyage' → 항차 평균 */
   function kpiList(t, trend = state.trend) {
     const byVoyage = trend === 'voyage';
-    const avg = (x) => { const n = byVoyage ? x.voyages : x.months; return n ? x.teu / n : 0; };
+    // 평균의 분모 = 운항 항차 · 개월 (조건과 무관). 조건 때문에 화물이 실린 항차 · 달이 더 적으면 함께 적는다 (선적 빈도)
+    const avg = (x) => { const n = byVoyage ? opV(x) : opM(x); return n ? x.teu / n : 0; };
     const share = (v) => (t.teu ? ` · 비중 ${fmt.pct(v, t.teu)}` : '');
+    const loaded = (n, op, unit) => (state.dir !== 'ALL' && n < op ? ` · 실린 ${fmt.int(n)}${unit} (${fmt.pct(n, op)})` : '');
     const avgCard = byVoyage
-      ? { label: '항차 평균', unit: 'TEU', get: avg, f: fmt.one, sub: `${fmt.int(t.voyages)}개 항차 기준` }
-      : { label: '월 평균', unit: 'TEU', get: avg, f: fmt.one, sub: `${fmt.int(t.months)}개월 기준` };
+      ? { label: '항차 평균', unit: 'TEU', get: avg, f: fmt.one, sub: `운항 ${fmt.int(opV(t))}항차 기준${loaded(t.voyages, opV(t), '항차')}` }
+      : { label: '월 평균', unit: 'TEU', get: avg, f: fmt.one, sub: `운항 ${fmt.int(opM(t))}개월 기준${loaded(t.months, opM(t), '개월')}` };
     if (state.dir !== 'IN') {
       const all = state.dir === 'ALL';
       const kr = (x) => (x.krIn || 0) + (x.krOut || 0);
@@ -478,9 +495,7 @@
     }
     return [
       { label: '물동량', unit: 'TEU', get: (x) => x.teu, f: fmt.int, sub: `20' ${fmt.int(t.c20)} · 40' ${fmt.int(t.c40)} · 45' ${fmt.int(t.c45)}` },
-      byVoyage
-        ? { label: '항차 평균', unit: 'TEU', get: avg, f: fmt.one, sub: `${fmt.int(t.voyages)}개 항차 기준` }
-        : { label: '월 평균', unit: 'TEU', get: avg, f: fmt.one, sub: `${fmt.int(t.months)}개월 기준` },
+      avgCard,
       { label: 'B/L 건수', unit: '건', get: (x) => x.bl, f: fmt.int, sub: `Consignee ${fmt.int(t.companies)}곳` },
       { label: '특송', unit: 'TEU', get: (x) => x.exTeu, f: fmt.int, sub: `B/L ${fmt.int(t.ex)}건${share(t.exTeu)}` },
       { label: '환적', unit: 'TEU', get: (x) => x.tsTeu, f: fmt.int, sub: `B/L ${fmt.int(t.ts)}건${share(t.tsTeu)}` },
@@ -952,27 +967,36 @@
     ];
     const after = io ? [['공컨 TEU', (g) => g.mtTeu || 0]] : [];
     const td = (v) => `<td class="r">${fmt.int(v)}</td>`;
+    // 월별: 월 뒤에 운항 항차, TEU 뒤에 항차 평균 TEU (= TEU ÷ 운항 항차). 조건 때문에 화물이 없는 항차가 있으면 '실린 항차'(선적 빈도)도
+    const isM = mode === 'month';
+    const showLoaded = isM && state.dir !== 'ALL' && [...rows, t].some((g) => (g.voyages || 0) < opV(g));
+    const sailCells = (g) => (isM ? `<td class="r">${fmt.int(opV(g))}</td>` : '')
+      + (showLoaded ? `<td class="r">${fmt.int(g.voyages)} <small class="muted">${fmt.pct(g.voyages, opV(g))}</small></td>` : '');
+    const avgCell = (g, b) => (isM ? `<td class="r">${opV(g) ? (b ? `<b>${fmt.one(g.teu / opV(g))}</b>` : fmt.one(g.teu / opV(g))) : '–'}</td>` : '');
+    const capTitle = (g) => `${fmt.int(capLegs(g))}항차${state.dir === 'ALL' && g.legs ? '(수입 · 수출 편도)' : ''} × ${SHIP_CAP}TEU = ${fmt.int(capLegs(g) * SHIP_CAP)}TEU`;
+    const sailTitle = state.dir === 'ALL' ? '그 달 운항한 항차 수 (왕복 기준: 수입 1158E · 수출 1158W = 1항차, 조회 조건과 무관)' : '그 달 운항한 항차 수 (업체 · 환적 등 조회 조건과 무관)';
     $('trend-table').innerHTML = `<table class="data">
       <thead><tr>
-        <th>${mode === 'voyage' ? '항차' : '월'}</th>${cols.map(([l]) => `<th class="r">${l}</th>`).join('')}<th class="r">TEU</th>
+        <th>${mode === 'voyage' ? '항차' : '월'}</th>${isM ? `<th class="r" title="${sailTitle}">항차</th>` : ''}${showLoaded ? '<th class="r" title="조회 조건에 맞는 화물이 실린 항차 수 · 운항 항차 중 비율(선적 빈도)">실린 항차</th>' : ''}${cols.map(([l]) => `<th class="r">${l}</th>`).join('')}<th class="r">TEU</th>
+        ${isM ? '<th class="r" title="TEU ÷ 운항 항차 (화물이 없던 항차도 셈)">항차 평균 TEU</th>' : ''}
         <th class="r" title="TEU 기준, ${prevWord} 대비">증감률 <small>(${prevWord} 대비)</small></th>
-        <th class="r" title="TEU ÷ (항차 수 × ${SHIP_CAP}TEU). 이론 선복량 313TEU, 실무 최대 ${SHIP_CAP}TEU 기준">선복 대비 <small>(${SHIP_CAP}TEU)</small></th>${after.map(([l]) => `<th class="r">${l}</th>`).join('')}<th class="r">${io ? '총 금액' : '총 청구액'} <small>(백만원)</small></th>
+        <th class="r" title="TEU ÷ (운항 항차 × ${SHIP_CAP}TEU). 이론 선복량 313TEU, 실무 최대 ${SHIP_CAP}TEU 기준">선복 대비 <small>(${SHIP_CAP}TEU)</small></th>${after.map(([l]) => `<th class="r">${l}</th>`).join('')}<th class="r">${io ? '총 금액' : '총 청구액'} <small>(백만원)</small></th>
       </tr></thead>
       <tbody>${rows.map((g, i) => `<tr>
-        <td>${mode === 'voyage' ? esc(g.key) : monthLabel(g.key)}</td>
-        ${cols.map(([, f]) => td(f(g))).join('')}<td class="r"><b>${fmt.int(g.teu)}</b></td>
+        <td>${mode === 'voyage' ? esc(g.key) : monthLabel(g.key)}</td>${sailCells(g)}
+        ${cols.map(([, f]) => td(f(g))).join('')}<td class="r"><b>${fmt.int(g.teu)}</b></td>${avgCell(g, true)}
         <td class="r">${rate(g.teu, i ? rows[i - 1].teu : null)}</td>
-        <td class="r" title="${fmt.int(g.voyages)}항차 × ${SHIP_CAP}TEU = ${fmt.int((g.voyages || 0) * SHIP_CAP)}TEU">${capPct(g)}</td>
+        <td class="r" title="${capTitle(g)}">${capPct(g)}</td>
         ${after.map(([, f]) => td(f(g))).join('')}<td class="r">${fmt.mil(g.total)}</td>
       </tr>`).join('')}</tbody>
       <tfoot><tr>
-        <td>합계 (${fmt.int(rows.length)}${mode === 'voyage' ? '항차' : '개월'})</td>
-        ${cols.map(([, f]) => td(f(t))).join('')}<td class="r">${fmt.int(t.teu)}</td><td class="r"></td>
-        <td class="r" title="${fmt.int(t.voyages)}항차 × ${SHIP_CAP}TEU">${capPct(t)}</td>${after.map(([, f]) => td(f(t))).join('')}<td class="r">${fmt.mil(t.total)}</td>
+        <td>합계 (${fmt.int(rows.length)}${mode === 'voyage' ? '항차' : '개월'})</td>${sailCells(t)}
+        ${cols.map(([, f]) => td(f(t))).join('')}<td class="r">${fmt.int(t.teu)}</td>${avgCell(t)}<td class="r"></td>
+        <td class="r" title="${capTitle(t)}">${capPct(t)}</td>${after.map(([, f]) => td(f(t))).join('')}<td class="r">${fmt.mil(t.total)}</td>
       </tr></tfoot>
     </table>`;
     $('trend-note').hidden = false;
-    $('trend-note').textContent = `${trendNote(state.dir)} 선복 대비 = TEU ÷ (항차 수 × ${SHIP_CAP}TEU, 실무 최대 선적량 · 이론 313TEU).`;
+    $('trend-note').textContent = `${trendNote(state.dir)} ${isM ? `항차 = 그 달 운항 항차(조회 조건과 무관${state.dir === 'ALL' ? ', 수입 · 수출 왕복을 1항차' : ''}), 항차 평균 TEU = TEU ÷ 항차.${showLoaded ? ' 실린 항차 = 조건에 맞는 화물이 실린 항차(운항 항차 중 비율).' : ''} ` : ''}선복 대비 = TEU ÷ (운항 항차 × ${SHIP_CAP}TEU${state.dir === 'ALL' ? ' × 수입 · 수출 2' : ''}, 실무 최대 선적량 · 이론 313TEU).`;
     const wrap = $('trend-table');
     const limit = mode === 'voyage' ? 14 : 12;
     const trs = wrap.querySelectorAll('tbody tr');
@@ -2122,7 +2146,7 @@
     window.Dash = {
       META, MONTHS, YEARS, CARGO, DETAIL_MAX, RF, KRW_CHARGES, USD_CHARGES, NONE, METRICS, COLORS, QC,
       state, fmt, esc, fetchSummary, fetchTotals, fetchDetail, topCompanies, reeferSummary, reeferTop, subsetTop, SUBSETS, RF_TEU, EX_TEU, subsetParts, subsetDonut, rate, shortName, chartOptions,
-      consigneeName, consigneeCode, notifyName, companyName, placeName, vesselLabel, DIRS, cAx, nAx, rfNote, dry, cntrCols, trendNote, MT_TYPES, mtGroups, SHIP_CAP, capPct,
+      consigneeName, consigneeCode, notifyName, companyName, placeName, vesselLabel, DIRS, cAx, nAx, rfNote, dry, cntrCols, trendNote, MT_TYPES, mtGroups, SHIP_CAP, capPct, opV, capLegs,
       companyList: (basis) => (basis === 'notify'
         ? NOTIFIES.filter(([k]) => k !== NONE).map(([k, n]) => ({ key: k, n, name: k, code: '' }))
         : [...COMPANIES].filter(([k]) => k !== NONE).map(([k, c]) => ({ key: k, n: c.n, name: c.name, code: c.code }))),

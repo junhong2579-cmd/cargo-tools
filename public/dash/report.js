@@ -211,15 +211,24 @@ document.addEventListener('dash:ready', () => {
 
       // 2. 추이
       const tg = (trendMode === 'month' ? months : groups.voyage.filter((g) => g.key !== X.NONE)).sort(byDate);
+      // 월별: 월 뒤 운항 항차(조건과 무관) · 실린 항차(조건 때문에 적을 때), TEU 뒤 항차 평균 TEU (화면 추이 표와 같은 기준)
+      const isM = trendMode === 'month', all = X.state.dir === 'ALL';
+      const showLoaded = isM && !all && [...tg, t].some((g) => (g.voyages || 0) < X.opV(g));
+      const avgV = (g) => (X.opV(g) ? fmt.one(g.teu / X.opV(g)) : '–');
+      const loadedV = (g) => `${fmt.int(g.voyages)} (${fmt.pct(g.voyages, X.opV(g))})`;
       html.push(`<section class="rpt-sec flow">${H(trendMode === 'month' ? '월별 실적 추이' : '항차별 실적')}${chartBlock('rc-trend')}
         ${table([
           trendMode === 'month' ? { l: '월', v: (g) => X.monthLabel(g.key) } : { l: '항차', v: (g) => esc(g.key) },
           ...(trendMode === 'voyage' ? [{ l: '입항일', v: (g) => g.date || '' }] : []),
+          ...(isM ? [{ l: '항차', r: true, v: (g) => fmt.int(X.opV(g)), foot: (x) => fmt.int(X.opV(x)) }] : []),
+          ...(showLoaded ? [{ l: '실린 항차', r: true, v: loadedV, foot: loadedV }] : []),
           ...cntrCols(),
-          ...volumeCols(t),
+          n('B/L', 'bl'), n('TEU', 'teu'),
+          ...(isM ? [{ l: '항차 평균 TEU', r: true, v: avgV, foot: avgV }] : []),
+          share(t),
           { l: `선복 대비 (${X.SHIP_CAP}TEU)`, r: true, v: (g) => X.capPct(g), foot: (x) => X.capPct(x) },
         ], tg, t)}
-        <p class="rpt-note">${esc(X.trendNote(X.state.dir))} 선복 대비 = TEU ÷ (항차 수 × ${X.SHIP_CAP}TEU, 실무 최대 선적량 · 이론 313TEU).</p></section>`);
+        <p class="rpt-note">${esc(X.trendNote(X.state.dir))} ${isM ? `항차 = 그 달 운항 항차(조회 조건과 무관${all ? ', 수입 · 수출 왕복을 1항차' : ''}), 항차 평균 TEU = TEU ÷ 항차.${showLoaded ? ' 실린 항차 = 조건에 맞는 화물이 실린 항차(운항 항차 중 비율).' : ''} ` : ''}선복 대비 = TEU ÷ (운항 항차 × ${X.SHIP_CAP}TEU${all ? ' × 수입 · 수출 2' : ''}, 실무 최대 선적량 · 이론 313TEU).</p></section>`);
 
       // 3. 업체
       if (cfg.type === 'company') {
