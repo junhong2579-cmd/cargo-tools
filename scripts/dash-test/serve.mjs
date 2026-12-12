@@ -62,7 +62,7 @@ async function selectFreight(params) {
 }
 
 async function rpc(fn, args) {
-  if (!/^(dash_[a-z_]+|freight_filter_[a-z_]+)$/.test(fn)) { const e = new Error('Could not find the function'); e.code = 'PGRST202'; e.status = 404; throw e; }
+  if (!/^(dash_[a-z_]+|freight_filter_[a-z_]+|closing_[a-z_]+)$/.test(fn)) { const e = new Error('Could not find the function'); e.code = 'PGRST202'; e.status = 404; throw e; }
   return db.transaction(async (tx) => {
     await tx.query(`select set_config('request.jwt.claims', $1, true)`, [JSON.stringify(CLAIMS)]);
     await tx.exec('set local role authenticated');
@@ -107,7 +107,9 @@ http.createServer(async (req, res) => {
       }
     }
     if (url.pathname === '/' || url.pathname === '/tool') { // 화물 도구 본문 (서버 주입 흉내)
-      const html = fs.readFileSync(TOOL + '/private/cargo-tool.html', 'utf8').replace('__USER_EMAIL__', 'junhong2579@gmail.com').replace('__SERVER_SESSION_TOKENS__', 'null');
+      // Supabase 주소를 이 흉내 서버로 바꿔 시험 중에 실제 DB 를 건드리지 않음 (월 마감 RPC 등)
+      const html = fs.readFileSync(TOOL + '/private/cargo-tool.html', 'utf8').replace('__USER_EMAIL__', 'junhong2579@gmail.com').replace('__SERVER_SESSION_TOKENS__', 'null')
+        .replace(/const SUPABASE_URL = "[^"]*"/, `const SUPABASE_URL = "http://localhost:${PORT}"`);
       return send(200, html, TYPES['.html']);
     }
     const file = path.join(TOOL, 'public', decodeURIComponent(url.pathname));

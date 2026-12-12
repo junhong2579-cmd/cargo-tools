@@ -77,7 +77,8 @@
         pkg: getVal(["PKG"]),
         weight: getVal(["WEIGHT"]),
         measure: getVal(["MEASURE"]),
-        place: getVal(["배정장소 명", "배정장소명"])
+        place: getVal(["배정장소 명", "배정장소명"]),
+        part: getVal(["PART"]) // 월 마감용 (supabase/closing.sql)
       };
     });
   }
@@ -128,6 +129,7 @@
         weight: String(item.weight || '').trim(),
         measure: String(item.measure || '').trim(),
         place: String(item.place || '').trim(),
+        part: String(item.part || '').trim(),
         updated_at: now,
         updated_by: who || '관리자'
       }));
@@ -259,7 +261,20 @@
   if (!document.getElementById('xu-modal')) return;
   const $ = (id) => document.getElementById(id);
   const CHUNK = 500;
-  const KIND = { IN: { name: '수입', upload: (r) => window.DashApi.uploadImport(r) }, OUT: { name: '수출', upload: (r) => window.DashApi.uploadExport(r) } };
+  // 수입: PART 칸이 아직 DB에 없으면(supabase/closing.sql 미실행) PART 만 빼고 저장 (화물 도구 [클라우드 동기화]와 같음)
+  let importWithPart = true;
+  async function uploadImportRows(rows) {
+    const strip = (rs) => rs.map((r) => { const c = { ...r }; delete c.part; return c; });
+    if (!importWithPart) return window.DashApi.uploadImport(strip(rows));
+    try {
+      return await window.DashApi.uploadImport(rows);
+    } catch (e) {
+      if (e.code !== 'PGRST204' || !/'part'/.test(e.message || '')) throw e;
+      importWithPart = false;
+      return window.DashApi.uploadImport(strip(rows));
+    }
+  }
+  const KIND = { IN: { name: '수입', upload: uploadImportRows }, OUT: { name: '수출', upload: (r) => window.DashApi.uploadExport(r) } };
   let X = null;
   let parsed = null; // { kind, rows, summary, file }
   let busy = false;

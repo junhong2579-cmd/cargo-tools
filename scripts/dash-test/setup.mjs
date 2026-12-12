@@ -84,6 +84,8 @@ await db.exec(sql);
 for (const f of fs.readdirSync(TOOL + '/supabase').filter((n) => /^stats_.*\.sql$/.test(n) && n !== 'stats_rollback.sql')) {
   await db.exec(fs.readFileSync(TOOL + '/supabase/' + f, 'utf8'));
 }
+// 월 마감 (supabase/closing.sql): PART 칸 + 마감 자료 함수. 새 매핑은 part 칸을 함께 올린다
+await db.exec(fs.readFileSync(TOOL + '/supabase/closing.sql', 'utf8'));
 let r = await db.query(`select count(*)::int n, count(*) filter (where ext)::int ext, min(d)::text dmin, max(d)::text dmax,
   count(*) filter (where d is null)::int nodate from public.dash_rows`);
 console.log('after backfill', r.rows[0]);
