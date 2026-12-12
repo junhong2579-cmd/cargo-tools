@@ -4652,76 +4652,95 @@
     }
 
 
-    /* ===== 🗓️ 수입 월 마감 (기타 → 월 마감) ===== */
-    .closing-card { max-width: 1120px; }
-    .closing-head h2 { margin-bottom: 6px; }
-    .closing-sub { margin: 0 0 18px; color: #64748b; font-size: 14px; font-weight: 400; }
-    .closing-controls { display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; }
-    .closing-field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #475569; font-weight: 600; }
-    .closing-field input[type="month"] { padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; font-family: inherit; }
-    .closing-cha { display: inline-flex; border: 1px solid #cbd5e1; border-radius: 8px; overflow: hidden; }
-    .closing-cha-btn { border: 0; background: #fff; color: #475569; padding: 9px 14px; font-size: 14px; cursor: pointer; font-family: inherit; }
-    .closing-cha-btn + .closing-cha-btn { border-left: 1px solid #cbd5e1; }
-    .closing-cha-btn.active { background: #3949ab; color: #fff; }
-    .closing-run { background: #3949ab; color: #fff; border: 0; border-radius: 8px; padding: 10px 18px; font-size: 15px; font-weight: 600; cursor: pointer; font-family: inherit; }
-    .closing-run:disabled { opacity: .5; cursor: wait; }
-    .closing-run.ghost { background: #fff; color: #3949ab; border: 1px solid #3949ab; }
-    .closing-meta { font-size: 13.5px; color: #334155; margin: 4px 0 10px; }
-    .closing-meta-label { display: inline-block; font-size: 12px; color: #64748b; border: 1px solid #e2e8f0; border-radius: 6px; padding: 1px 6px; margin-right: 6px; }
-    .closing-dim { color: #94a3b8; font-weight: 400; }
-    .closing-warn { color: #c2410c; font-weight: 600; }
-    .closing-ok { color: #15803d; font-weight: 600; }
-    .closing-err { color: #dc2626; font-size: 12.5px; margin-top: 4px; }
-    .closing-note { color: #64748b; font-size: 12px; font-weight: 400; margin-top: 2px; }
-    .closing-msg { border-radius: 8px; padding: 10px 12px; font-size: 14px; margin-bottom: 10px; background: #f1f5f9; color: #334155; }
-    .closing-msg.error { background: #fef2f2; color: #b91c1c; }
-    .closing-msg.ok { background: #f0fdf4; color: #166534; }
+    /* ===== 🗓️ 수입 월 마감 (기타 → 월 마감) — 업무용 단정한 표 디자인 ===== */
+    .closing-card { max-width: 1120px; color: #1f2937; }
+    .closing-card h2 { color: #111827; font-size: 20px; font-weight: 700; margin: 0 0 4px; letter-spacing: -0.2px; }
+    .closing-sub { margin: 0; color: #6b7280; font-size: 13px; font-weight: 400; }
+    .closing-head { padding-bottom: 16px; border-bottom: 1px solid #e5e7eb; margin-bottom: 16px; }
+    .closing-controls { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; margin-bottom: 12px; }
+    .closing-field { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: #374151; font-weight: 600; }
+    .closing-card .closing-field input[type="month"] { height: 34px; box-sizing: border-box; padding: 0 8px; border: 1px solid #d1d5db; border-radius: 4px; font-size: 14px; font-family: inherit; color: #111827; background: #fff; max-width: none; width: auto; }
+    .closing-cha { display: inline-flex; border: 1px solid #d1d5db; border-radius: 4px; overflow: hidden; height: 34px; }
+    .closing-cha-btn { border: 0; background: #fff; color: #4b5563; padding: 0 14px; font-size: 13px; cursor: pointer; font-family: inherit; font-weight: 500; }
+    .closing-cha-btn + .closing-cha-btn { border-left: 1px solid #d1d5db; }
+    .closing-cha-btn.active { background: #f3f4f6; color: #111827; font-weight: 700; box-shadow: inset 0 -2px 0 #1e3a5f; }
+    .closing-run { height: 34px; background: #1e3a5f; color: #fff; border: 1px solid #1e3a5f; border-radius: 4px; padding: 0 16px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; margin-left: auto; }
+    .closing-run:hover { background: #172e4b; }
+    .closing-run:disabled { opacity: .55; cursor: wait; }
+    .closing-run.ghost { background: #fff; color: #1f2937; border-color: #d1d5db; margin-left: 0; }
+    .closing-run.ghost:hover { background: #f9fafb; }
+    .closing-meta { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 12.5px; color: #4b5563; padding: 8px 12px; border: 1px solid #e5e7eb; background: #fafafa; margin-bottom: 12px; }
+    .closing-meta b { color: #111827; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .closing-meta-label { color: #6b7280; margin-right: 6px; }
+    .closing-dim { color: #9ca3af; font-weight: 400; }
+    .closing-warn { color: #b45309; font-weight: 600; }
+    .closing-ok { color: #166534; font-weight: 600; }
+    .closing-err { color: #b91c1c; font-size: 12px; margin-top: 3px; }
+    .closing-note { color: #6b7280; font-size: 11.5px; font-weight: 400; margin-top: 2px; line-height: 1.4; }
+    .closing-msg { font-size: 13px; margin-bottom: 12px; padding: 8px 12px; border: 1px solid #e5e7eb; color: #374151; }
+    .closing-msg.error { border-color: #fecaca; color: #b91c1c; }
+    .closing-msg.ok { color: #111827; }
     .closing-table-wrap { overflow-x: auto; }
-    .closing-table { width: 100%; border-collapse: collapse; font-size: 14px; }
-    .closing-table th { text-align: left; font-size: 12.5px; color: #64748b; font-weight: 600; border-bottom: 1px solid #e2e8f0; padding: 8px 8px; white-space: nowrap; }
-    .closing-table td { border-bottom: 1px solid #f1f5f9; padding: 9px 8px; vertical-align: top; }
+    .closing-table { width: 100%; border-collapse: collapse; font-size: 13px; border: 1px solid #d1d5db; }
+    .closing-table th { background: #f3f4f6; color: #374151; font-weight: 600; font-size: 12px; border: 1px solid #d1d5db; padding: 7px 10px; text-align: center; white-space: nowrap; }
+    .closing-table td { border: 1px solid #e5e7eb; padding: 7px 10px; vertical-align: middle; }
+    .closing-table tbody tr:hover td { background: #fafafa; }
     .closing-table td.num, .closing-mini td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .closing-table .ck { width: 36px; text-align: center; }
-    .closing-table td.name { min-width: 150px; }
-    .closing-table tr.off td { opacity: .45; }
-    .closing-table tr.off td.ck { opacity: 1; }
-    .closing-period { white-space: nowrap; color: #334155; }
-    .closing-period-input { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
-    .closing-card input.closing-date { width: 132px; max-width: 132px; padding: 4px 6px; font-size: 13px; border-radius: 6px; }
-    .closing-files { min-width: 170px; }
-    .closing-file-btn { border: 1px solid #cbd5e1; background: #fff; color: #1e293b; border-radius: 6px; padding: 3px 9px; font-size: 12.5px; cursor: pointer; margin: 0 4px 4px 0; font-family: inherit; }
-    .closing-file-btn:hover { border-color: #3949ab; color: #3949ab; }
-    .closing-file-btn.pdf { color: #475569; }
-    .closing-actions { display: flex; align-items: center; gap: 12px; margin: 12px 0 4px; font-size: 13px; }
-    .closing-checks { margin-top: 18px; border-top: 1px solid #e2e8f0; padding-top: 14px; }
-    .closing-check-head { font-weight: 700; color: #1e293b; margin-bottom: 10px; font-size: 15px; }
-    .closing-check-head .closing-dim { font-size: 12.5px; }
-    .closing-check { margin-bottom: 12px; font-size: 13.5px; }
-    .closing-check-title { font-weight: 600; color: #334155; margin-bottom: 4px; }
-    .closing-check.bad .closing-check-title { color: #dc2626; }
-    .closing-check ul { margin: 0; padding-left: 18px; color: #c2410c; }
-    .closing-mini { border-collapse: collapse; font-size: 12.5px; margin-top: 2px; }
-    .closing-mini th, .closing-mini td { border: 1px solid #e2e8f0; padding: 3px 8px; text-align: left; }
-    .closing-mini th { background: #f8fafc; color: #64748b; font-weight: 600; }
-    .closing-check.bad .closing-mini td { color: #b91c1c; }
-    .closing-files-box { margin-top: 18px; border-top: 1px solid #e2e8f0; padding-top: 12px; font-size: 13.5px; }
-    .closing-files-box summary { cursor: pointer; font-weight: 600; color: #334155; }
-    .closing-files-box p { margin: 8px 0; font-size: 12.5px; }
-    .closing-file-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 6px 0; }
-    .closing-file-label { min-width: 250px; color: #334155; }
-    .closing-link { color: #3949ab; cursor: pointer; background: none; border: 0; padding: 0; font-size: 13px; text-decoration: underline; font-family: inherit; }
-    .closing-stamp-thumb { height: 28px; border: 1px solid #e2e8f0; border-radius: 4px; background: #fff; }
-    .closing-denied { color: #64748b; padding: 20px 0; }
-    .dark-mode .closing-sub, .dark-mode .closing-meta, .dark-mode .closing-period, .dark-mode .closing-check-title, .dark-mode .closing-file-label { color: #cbd5e1; }
-    .dark-mode .closing-check-head { color: #e2e8f0; }
-    .dark-mode .closing-table th, .dark-mode .closing-mini th { color: #94a3b8; border-color: #334155; background: transparent; }
-    .dark-mode .closing-table td, .dark-mode .closing-mini td { border-color: #334155; }
-    .dark-mode .closing-msg { background: #1e293b; color: #cbd5e1; }
-    .dark-mode .closing-msg.error { background: #3b1d1d; color: #fca5a5; }
-    .dark-mode .closing-msg.ok { background: #14301f; color: #86efac; }
-    .dark-mode .closing-cha-btn, .dark-mode .closing-file-btn, .dark-mode .closing-run.ghost { background: #1e293b; color: #cbd5e1; border-color: #475569; }
-    .dark-mode .closing-cha-btn.active { background: #3949ab; color: #fff; }
-    .dark-mode .closing-field input[type="month"] { background: #1e293b; color: #e2e8f0; border-color: #475569; }
+    .closing-table .ck { width: 44px; text-align: center; }
+    .closing-table td.name { min-width: 160px; font-weight: 600; color: #111827; }
+    .closing-table td.name .closing-note { font-weight: 400; }
+    .closing-table tr.off td { color: #9ca3af; }
+    .closing-table tr.off td.name { color: #9ca3af; }
+    .closing-table tfoot td { background: #f9fafb; font-weight: 700; color: #111827; border-top: 1px solid #d1d5db; }
+    .closing-table input[type="checkbox"] { width: 15px; height: 15px; accent-color: #1e3a5f; cursor: pointer; }
+    .closing-period { white-space: nowrap; color: #374151; font-variant-numeric: tabular-nums; }
+    .closing-period-input { display: flex; align-items: center; gap: 6px; white-space: nowrap; color: #6b7280; }
+    .closing-files { min-width: 190px; white-space: nowrap; }
+    .closing-file-btn { height: 26px; border: 1px solid #d1d5db; background: #fff; color: #1f2937; border-radius: 3px; padding: 0 10px; font-size: 12px; cursor: pointer; margin: 0 4px 0 0; font-family: inherit; }
+    .closing-file-btn:hover { border-color: #1e3a5f; color: #1e3a5f; background: #f8fafc; }
+    .closing-empty { color: #9ca3af; font-size: 12px; }
+    .closing-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 10px 0 0; font-size: 12px; color: #6b7280; }
+    .closing-section { margin-top: 24px; }
+    .closing-section-title { font-size: 14px; font-weight: 700; color: #111827; margin: 0 0 8px; display: flex; align-items: baseline; gap: 10px; }
+    .closing-section-title .closing-dim { font-size: 12px; font-weight: 400; }
+    .closing-check-table { width: 100%; border-collapse: collapse; font-size: 13px; border: 1px solid #d1d5db; }
+    .closing-check-table th { width: 260px; background: #f9fafb; text-align: left; font-weight: 600; color: #374151; border: 1px solid #e5e7eb; padding: 8px 12px; vertical-align: top; }
+    .closing-check-table td { border: 1px solid #e5e7eb; padding: 8px 12px; color: #374151; }
+    .closing-check-table td.bad { color: #b91c1c; }
+    .closing-check-table ul { margin: 4px 0 0; padding-left: 16px; }
+    .closing-check-table li { margin: 2px 0; }
+    .closing-pass { color: #6b7280; }
+    .closing-mini { border-collapse: collapse; font-size: 12px; margin-top: 6px; }
+    .closing-mini th, .closing-mini td { border: 1px solid #e5e7eb; padding: 3px 8px; text-align: left; }
+    .closing-mini th { background: #f9fafb; color: #4b5563; font-weight: 600; }
+    .closing-files-box { margin-top: 24px; font-size: 13px; }
+    .closing-files-box summary { cursor: pointer; font-weight: 700; color: #111827; font-size: 14px; }
+    .closing-files-box p { margin: 6px 0 8px; font-size: 12px; }
+    .closing-file-table { width: 100%; border-collapse: collapse; border: 1px solid #d1d5db; font-size: 13px; }
+    .closing-file-table th { width: 260px; background: #f9fafb; text-align: left; font-weight: 600; color: #374151; border: 1px solid #e5e7eb; padding: 8px 12px; }
+    .closing-file-table td { border: 1px solid #e5e7eb; padding: 6px 12px; }
+    .closing-file-cell { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .closing-link { color: #1e3a5f; cursor: pointer; background: none; border: 0; padding: 0; font-size: 12.5px; text-decoration: underline; text-underline-offset: 2px; font-family: inherit; }
+    .closing-stamp-thumb { height: 26px; border: 1px solid #e5e7eb; background: #fff; }
+    .closing-denied { color: #6b7280; padding: 20px 0; }
+    /* 기간 날짜칸: 프리타임 계산기와 같은 방식 (숫자 8자리 + 달력) */
+    .closing-card input.closing-date { width: 122px; max-width: 122px; height: 30px; box-sizing: border-box; padding: 0 28px 0 8px; font-size: 13px; margin: 0; border: 1px solid #d1d5db; border-radius: 4px; font-variant-numeric: tabular-nums; font-family: inherit; }
+    .closing-card input.closing-date.ft-invalid { border-color: #c62828; }
+    .closing-card input.closing-date:focus { border-color: #1e3a5f; box-shadow: none; }
+    .dark-mode .closing-card { color: #e5e7eb; }
+    .dark-mode .closing-card h2, .dark-mode .closing-section-title, .dark-mode .closing-files-box summary, .dark-mode .closing-table td.name, .dark-mode .closing-meta b { color: #f3f4f6; }
+    .dark-mode .closing-head { border-color: #374151; }
+    .dark-mode .closing-meta, .dark-mode .closing-msg { background: transparent; border-color: #374151; color: #d1d5db; }
+    .dark-mode .closing-table, .dark-mode .closing-table th, .dark-mode .closing-table td, .dark-mode .closing-check-table, .dark-mode .closing-check-table th, .dark-mode .closing-check-table td,
+    .dark-mode .closing-mini th, .dark-mode .closing-mini td, .dark-mode .closing-file-table, .dark-mode .closing-file-table th, .dark-mode .closing-file-table td { border-color: #374151; }
+    .dark-mode .closing-table th, .dark-mode .closing-check-table th, .dark-mode .closing-file-table th, .dark-mode .closing-mini th, .dark-mode .closing-table tfoot td { background: #1f2937; color: #e5e7eb; }
+    .dark-mode .closing-table tbody tr:hover td { background: #111827; }
+    .dark-mode .closing-cha, .dark-mode .closing-cha-btn + .closing-cha-btn { border-color: #4b5563; }
+    .dark-mode .closing-cha-btn, .dark-mode .closing-file-btn, .dark-mode .closing-run.ghost, .dark-mode .closing-card input.closing-date, .dark-mode .closing-card .closing-field input[type="month"] { background: #1f2937; color: #e5e7eb; border-color: #4b5563; }
+    .dark-mode .closing-cha-btn.active { background: #374151; color: #fff; }
+    .dark-mode .closing-check-table td, .dark-mode .closing-field, .dark-mode .closing-period { color: #d1d5db; }
+    .dark-mode .closing-run:not(.ghost) { background: #2c5282; border-color: #2c5282; color: #fff; }
+    .dark-mode .closing-link { color: #93c5fd; }
   </style>
 </head>
 
@@ -5567,7 +5586,7 @@
         <div id="closingMain">
           <div class="closing-head">
             <h2>수입 월 마감</h2>
-            <p class="closing-sub">클라우드 운임 데이터로 업체별 마감내역 · 청구서를 만듭니다. 마감 전에 최근 두 달 운임 엑셀을 [클라우드 동기화]로 다시 올려 주세요.</p>
+            <p class="closing-sub">클라우드 운임 데이터로 업체별 마감내역과 청구서를 만듭니다. 마감 전에 최근 두 달 운임 엑셀을 [클라우드 동기화]로 다시 올려 주세요.</p>
           </div>
 
           <div class="closing-controls">
@@ -5594,14 +5613,15 @@
                 </tr>
               </thead>
               <tbody id="closingTableBody"></tbody>
+              <tfoot id="closingTableFoot"></tfoot>
             </table>
           </div>
           <div class="closing-actions">
+            <span>청구서 PDF 는 [PDF] → 인쇄 창에서 'PDF로 저장'을 고릅니다.</span>
             <button type="button" id="closingDownloadAll" class="closing-run ghost" style="display: none;" onclick="clDownloadAll()">엑셀 모두 받기</button>
-            <span class="closing-dim">PDF 는 업체 줄의 [PDF] → 인쇄 창에서 'PDF로 저장'</span>
           </div>
 
-          <div id="closingChecks" class="closing-checks" style="display: none;"></div>
+          <div id="closingChecks" class="closing-section" style="display: none;"></div>
 
           <details class="closing-files-box">
             <summary>양식 파일 <span id="closingFilesBadge" class="closing-warn"></span></summary>
@@ -17146,13 +17166,44 @@ FAX : 032-770-8925` }
     if (!m) { el.innerHTML = '<span class="closing-dim">운임 데이터 정보를 불러오는 중…</span>'; return; }
     if (m.error) { el.innerHTML = `<span class="closing-warn">${clEsc(m.error)}</span>`; return; }
     const per = clPeriods(closingState.ym, closingState.cha);
-    let warn = '';
-    if (per.to && m.maxDate && clParseDate(m.maxDate) < per.to) warn = ` <span class="closing-warn">· 마감 기간 끝(${clYmd(per.to)})까지 자료가 아직 없습니다</span>`;
-    el.innerHTML = `<span class="closing-meta-label">운임 데이터</span> 마지막으로 올린 시각 <b>${clFmtTime(m.lastUpload)}</b>`
-      + ` <span class="closing-dim">· 입항일 ${clEsc(m.minDate || '-')} ~ ${clEsc(m.maxDate || '-')}</span>${warn}`;
+    const short = per.to && m.maxDate && clParseDate(m.maxDate) < per.to;
+    el.innerHTML = `<span><span class="closing-meta-label">운임 데이터 최종 업로드</span><b>${clFmtTime(m.lastUpload)}</b></span>`
+      + `<span><span class="closing-meta-label">입항일 범위</span><b>${clEsc(m.minDate || '-')} ~ ${clEsc(m.maxDate || '-')}</b></span>`
+      + (short ? `<span class="closing-warn">마감 기간 끝(${clYmd(per.to)})까지 자료가 아직 없습니다</span>` : '');
   }
+  // 기간 날짜칸: 프리타임 계산기와 같은 방식 (포커스 → 숫자 8자리, 엔터 · 바깥 클릭 → 2026-11-05, 달력 아이콘)
   function clDateInput(co, which, val) {
-    return `<input type="date" class="closing-date" value="${clEsc(val || '')}" onchange="closingSetDate('${co.id}', '${which}', this.value)">`;
+    return `<span class="ft-datebox"><input type="text" class="closing-date" data-id="${co.id}" data-which="${which}" inputmode="numeric" autocomplete="off" placeholder="YYYYMMDD" value="${clEsc(val || '')}"><button type="button" class="ft-cal" tabindex="-1" title="달력에서 선택"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg></button><input type="date" class="ft-picker" tabindex="-1" aria-hidden="true"></span>`;
+  }
+  function clBindDates(root) {
+    root.querySelectorAll('input.closing-date').forEach(el => {
+      const saved = el.value;
+      // 값이 바뀌었을 때만 저장 (저장하면 표를 다시 그림 → 다음 칸으로 옮긴 포커스는 closingSetDate 가 되살림)
+      const commit = () => {
+        const n = ftInputDay(el.value);
+        if (n !== null) el.value = ftYmd(n);
+        const bad = el.value !== '' && n === null;
+        el.classList.toggle('ft-invalid', bad);
+        const v = el.value;
+        if (bad || v === saved) return;
+        setTimeout(() => closingSetDate(el.dataset.id, el.dataset.which, v), 0);
+      };
+      el.addEventListener('focus', () => { el.value = el.value.replace(/\D/g, ''); el.classList.remove('ft-invalid'); });
+      if (typeof enableSmartSelectOnFocus === 'function') enableSmartSelectOnFocus(el);
+      el.addEventListener('input', () => {
+        const digits = el.value.replace(/\D/g, '').slice(0, 8);
+        if (el.value !== digits) el.value = digits;
+      });
+      el.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); el.blur(); } });
+      el.addEventListener('blur', commit);
+      const box = el.closest('.ft-datebox'), picker = box.querySelector('.ft-picker');
+      box.querySelector('.ft-cal').addEventListener('click', () => {
+        const n = ftInputDay(el.value);
+        picker.value = n === null ? '' : ftYmd(n);
+        try { picker.showPicker(); } catch (e) { picker.focus(); picker.click(); }
+      });
+      picker.addEventListener('change', () => { if (picker.value) { el.value = picker.value; commit(); } });
+    });
   }
   function clRenderTable() {
     const box = document.getElementById('closingTableBody');
@@ -17161,53 +17212,66 @@ FAX : 032-770-8925` }
     const per = clPeriods(ym, cha);
     const prefs = clPrefs();
     const res = new Map((closingState.results || []).map(x => [x.t.co.id, x]));
-    box.innerHTML = per.targets.filter(t => cha === '1차' ? t.co.cha === '1차' : t.co.cha !== '1차').map(t => {
+    const shown = per.targets.filter(t => cha === '1차' ? t.co.cha === '1차' : t.co.cha !== '1차');
+    box.innerHTML = shown.map(t => {
       const co = t.co, x = res.get(co.id);
       let period;
       if (co.start === '입력' || co.end === '입력') {
         const saved = prefs.dates?.[`${co.id}|${ym}`] || {};
         period = `<div class="closing-period-input">${clDateInput(co, 'from', saved.from)}<span>~</span>${clDateInput(co, 'to', saved.to)}</div>`;
-      } else period = t.from ? `<span class="closing-period">${clDot(t.from).slice(5)} ~ ${clDot(t.to).slice(5)}</span>` : '';
+      } else period = t.from ? `<span class="closing-period">${clYmd(t.from)} ~ ${clYmd(t.to)}</span>` : '';
       let cells = '<td></td><td></td><td></td><td></td><td></td><td></td>';
       if (x) {
         const files = [];
         if (x.file) files.push(`<button type="button" class="closing-file-btn" onclick="closingDownload('${co.id}', 'file')" title="${clEsc(x.file.name)}">마감내역</button>`);
         if (x.inv) {
           files.push(`<button type="button" class="closing-file-btn" onclick="closingDownload('${co.id}', 'inv')" title="${clEsc(x.inv.name)}">청구서</button>`);
-          files.push(`<button type="button" class="closing-file-btn pdf" onclick="closingPrint('${co.id}')" title="인쇄 창에서 'PDF로 저장'을 고르세요">PDF</button>`);
+          files.push(`<button type="button" class="closing-file-btn" onclick="closingPrint('${co.id}')" title="인쇄 창에서 'PDF로 저장'을 고르세요">PDF</button>`);
         }
         const err = [x.error, x.invError].filter(Boolean).map(e => `<div class="closing-err">${clEsc(e)}</div>`).join('');
         const notes = x.notes.map(n => `<div class="closing-note">${clEsc(n)}</div>`).join('');
         const out = x.outOf ? `<div class="closing-note">기간 밖 ${x.outOf}건 제외</div>` : '';
         cells = x.count
           ? `<td class="num">${x.count}</td><td class="num">${clFmtInt(x.c20)}</td><td class="num">${clFmtInt(x.c40)}</td><td class="num">${clFmtInt(x.c45)}</td><td class="num">${clFmtInt(x.ttl)}</td><td class="closing-files">${files.join('')}${err}${notes}${out}</td>`
-          : `<td class="num closing-dim">0</td><td></td><td></td><td></td><td></td><td class="closing-dim">내역 없음 (파일 미생성)${out}</td>`;
+          : `<td class="num">0</td><td class="num closing-empty">-</td><td class="num closing-empty">-</td><td class="num closing-empty">-</td><td class="num closing-empty">-</td><td class="closing-empty">내역 없음 (파일 미생성)${out}</td>`;
       }
       return `<tr class="${t.use ? '' : 'off'}">
         <td class="ck"><input type="checkbox" ${t.use ? 'checked' : ''} onchange="closingSetUse('${co.id}', this.checked)" title="이번 마감에 처리"></td>
-        <td class="name"><b>${clEsc(clLabel(co))}</b>${co.note ? `<div class="closing-note">${clEsc(co.note)}</div>` : ''}</td>
+        <td class="name">${clEsc(clLabel(co))}${co.note ? `<div class="closing-note">${clEsc(co.note)}</div>` : ''}</td>
         <td>${period}</td>${cells}</tr>`;
     }).join('');
+    clBindDates(box);
+    // 합계 줄 (만든 뒤에만)
+    const foot = document.getElementById('closingTableFoot');
+    const rs = closingState.results || [];
+    if (foot) {
+      const sum = k => rs.reduce((s, x) => s + (x[k] || 0), 0);
+      const made = rs.filter(x => x.file).length;
+      foot.innerHTML = rs.length ? `<tr><td></td><td>합계</td><td>업체 ${rs.length}곳 · 파일 ${made}곳</td><td class="num">${clFmtInt(sum('count'))}</td><td class="num">${clFmtInt(sum('c20'))}</td><td class="num">${clFmtInt(sum('c40'))}</td><td class="num">${clFmtInt(sum('c45'))}</td><td class="num">${clFmtInt(sum('ttl'))}</td><td></td></tr>` : '';
+    }
     const all = document.getElementById('closingDownloadAll');
-    if (all) all.style.display = (closingState.results || []).some(x => x.file) ? '' : 'none';
+    if (all) all.style.display = rs.some(x => x.file) ? '' : 'none';
   }
   function clRenderChecks() {
     const el = document.getElementById('closingChecks');
     if (!el) return;
     const c = closingState.checks;
     if (!c) { el.innerHTML = ''; el.style.display = 'none'; return; }
-    const sec = (title, body, bad) => `<div class="closing-check ${bad ? 'bad' : ''}"><div class="closing-check-title">${title}</div>${body}</div>`;
-    const none = '<div class="closing-dim">없음</div>';
     const per = c.per;
     const warns = [...per.warnings];
     if (c.noPartAll) warns.push(`PART 칸이 비어 있는 B/L ${c.noPartAll.toLocaleString()}건 (PART 추가 전에 올린 자료). 이 기간 운임 엑셀을 [클라우드 동기화]로 다시 올리면 PART 가 채워집니다.`);
     if (closingState.meta?.maxDate && per.to && clParseDate(closingState.meta.maxDate) < per.to) warns.push(`운임 데이터의 마지막 입항일(${closingState.meta.maxDate})이 마감 기간 끝(${clYmd(per.to)})보다 이릅니다. 최신 운임 엑셀을 올렸는지 확인하세요.`);
-    let html = `<div class="closing-check-head">검증 결과 <span class="closing-dim">· 받은 운임 데이터 ${c.rows.toLocaleString()}건 (${clYmd(per.from)} ~ ${clYmd(per.to)}) · 이 기간 자료를 올린 시각 ${clFmtTime(c.upMin)} ~ ${clFmtTime(c.upMax)}</span></div>`;
-    html += sec('확인 필요', warns.length ? `<ul>${warns.map(w => `<li>${clEsc(w)}</li>`).join('')}</ul>` : none, warns.length);
-    html += sec(`표기가 달라 빠졌을 수 있는 건 <span class="closing-dim">(어느 업체에도 해당하지 않은 이름 ${c.cls.unmatchedNames}종 중 업체 조건과 비슷한 것)</span>`,
-      c.cls.suspects.length ? `<table class="closing-mini"><tr><th>Consignee</th><th>Notify</th><th>건수</th><th>비슷한 업체</th></tr>${c.cls.suspects.map(s => `<tr><td>${clEsc(s.cons)}</td><td>${clEsc(s.noti)}</td><td class="num">${s.cnt}</td><td>${clEsc(s.s)}</td></tr>`).join('')}</table><div class="closing-note">같은 업체라면 코드의 CLOSING_COMPANIES 조건에 그 표기를 더해야 합니다.</div>` : none, c.cls.suspects.length);
-    html += sec('두 업체 이상에 해당한 B/L', c.cls.overlaps.length ? `<table class="closing-mini"><tr><th>입항일</th><th>B/L</th><th>Consignee</th><th>Notify</th><th>해당 업체</th></tr>${c.cls.overlaps.map(o => `<tr><td>${clYmd(o.r._d)}</td><td>${clEsc(o.r.bl_no)}</td><td>${clEsc(o.r.consignee)}</td><td>${clEsc(o.r.notify)}</td><td>${clEsc(o.names)}</td></tr>`).join('')}</table>` : none, c.cls.overlaps.length);
-    html += sec('입항일을 날짜로 읽지 못한 B/L', c.badDates.length ? `<table class="closing-mini"><tr><th>B/L</th><th>I/O Date</th><th>Consignee</th><th>Notify</th></tr>${c.badDates.map(b => `<tr><td>${clEsc(b.bl_no)}</td><td>${clEsc(b.io_date)}</td><td>${clEsc(b.consignee)}</td><td>${clEsc(b.notify)}</td></tr>`).join('')}</table>` : none, c.badDates.length);
+    const row = (title, n, body) => `<tr><th>${title}</th><td class="${n ? 'bad' : ''}">${n ? `<b>${n}건</b>${body}` : '<span class="closing-pass">이상 없음</span>'}</td></tr>`;
+    let html = `<div class="closing-section-title">검증 결과 <span class="closing-dim">받은 운임 데이터 ${c.rows.toLocaleString()}건 (${clYmd(per.from)} ~ ${clYmd(per.to)}) · 이 기간 자료 업로드 ${clFmtTime(c.upMin)} ~ ${clFmtTime(c.upMax)}</span></div>`;
+    html += '<table class="closing-check-table">';
+    html += row('확인 필요', warns.length, `<ul>${warns.map(w => `<li>${clEsc(w)}</li>`).join('')}</ul>`);
+    html += row(`표기가 달라 빠졌을 수 있는 건<div class="closing-note">해당 업체가 없는 이름 ${c.cls.unmatchedNames}종 중 업체 조건과 비슷한 것</div>`, c.cls.suspects.length,
+      `<table class="closing-mini"><tr><th>Consignee</th><th>Notify</th><th>건수</th><th>비슷한 업체</th></tr>${c.cls.suspects.map(s => `<tr><td>${clEsc(s.cons)}</td><td>${clEsc(s.noti)}</td><td class="num">${s.cnt}</td><td>${clEsc(s.s)}</td></tr>`).join('')}</table><div class="closing-note">같은 업체라면 업체 조건(CLOSING_COMPANIES)에 그 표기를 더해야 합니다.</div>`);
+    html += row('두 업체 이상에 해당한 B/L', c.cls.overlaps.length,
+      `<table class="closing-mini"><tr><th>입항일</th><th>B/L</th><th>Consignee</th><th>Notify</th><th>해당 업체</th></tr>${c.cls.overlaps.map(o => `<tr><td>${clYmd(o.r._d)}</td><td>${clEsc(o.r.bl_no)}</td><td>${clEsc(o.r.consignee)}</td><td>${clEsc(o.r.notify)}</td><td>${clEsc(o.names)}</td></tr>`).join('')}</table>`);
+    html += row('입항일을 날짜로 읽지 못한 B/L', c.badDates.length,
+      `<table class="closing-mini"><tr><th>B/L</th><th>I/O Date</th><th>Consignee</th><th>Notify</th></tr>${c.badDates.map(b => `<tr><td>${clEsc(b.bl_no)}</td><td>${clEsc(b.io_date)}</td><td>${clEsc(b.consignee)}</td><td>${clEsc(b.notify)}</td></tr>`).join('')}</table>`);
+    html += '</table>';
     el.innerHTML = html;
     el.style.display = 'block';
   }
@@ -17215,13 +17279,15 @@ FAX : 032-770-8925` }
     const el = document.getElementById('closingFiles');
     if (!el) return;
     const [tpl, img] = await Promise.all([clFileGet('invoiceTemplate').catch(() => null), clFileGet('nameplate').catch(() => null)]);
-    const st = f => f ? `<span class="closing-ok">저장됨</span> <span class="closing-dim">${clEsc(f.name)} · ${clFmtTime(f.savedAt)}</span> <button type="button" class="closing-link" onclick="closingRemoveFile('${f === tpl ? 'invoiceTemplate' : 'nameplate'}')">지우기</button>` : '<span class="closing-warn">없음</span>';
-    el.innerHTML = `
-      <div class="closing-file-row"><span class="closing-file-label">청구서 양식 (삼성전자로지텍)</span>${st(tpl)}
-        <label class="closing-link">파일 선택<input type="file" accept=".xlsx" hidden onchange="closingSaveFile('invoiceTemplate', this)"></label></div>
-      <div class="closing-file-row"><span class="closing-file-label">명판 이미지 (레오니 마감내역 · 삼성 청구서)</span>${st(img)}
-        ${img ? `<img class="closing-stamp-thumb" src="data:image/${img.ext};base64,${img.base64}" alt="">` : ''}
-        <label class="closing-link">파일 선택<input type="file" accept="image/png,image/jpeg" hidden onchange="closingSaveFile('nameplate', this)"></label></div>`;
+    const st = (f, key) => f
+      ? `<span class="closing-ok">저장됨</span><span class="closing-dim">${clEsc(f.name)} · ${clFmtTime(f.savedAt)}</span><button type="button" class="closing-link" onclick="closingRemoveFile('${key}')">지우기</button>`
+      : '<span class="closing-warn">없음</span>';
+    el.innerHTML = `<table class="closing-file-table">
+      <tr><th>청구서 양식 (삼성전자로지텍)</th><td><div class="closing-file-cell">${st(tpl, 'invoiceTemplate')}
+        <label class="closing-link">파일 선택<input type="file" accept=".xlsx" hidden onchange="closingSaveFile('invoiceTemplate', this)"></label></div></td></tr>
+      <tr><th>명판 이미지 (레오니 마감내역 · 삼성 청구서)</th><td><div class="closing-file-cell">${img ? `<img class="closing-stamp-thumb" src="data:image/${img.ext};base64,${img.base64}" alt="">` : ''}${st(img, 'nameplate')}
+        <label class="closing-link">파일 선택<input type="file" accept="image/png,image/jpeg" hidden onchange="closingSaveFile('nameplate', this)"></label></div></td></tr>
+    </table>`;
     const badge = document.getElementById('closingFilesBadge');
     if (badge) badge.textContent = tpl && img ? '' : '올릴 파일 있음';
   }
@@ -17233,8 +17299,15 @@ FAX : 032-770-8925` }
     const key = `${id}|${closingState.ym}`;
     p.dates[key] = { ...(p.dates[key] || {}), [which]: val };
     clSavePrefs(p);
+    // 표를 다시 그려도 Tab 으로 옮겨 간 날짜칸에 포커스가 남도록
+    const a = document.activeElement;
+    const keep = a && a.classList && a.classList.contains('closing-date') ? [a.dataset.id, a.dataset.which] : null;
     closingState.results = null; closingState.checks = null;
     clRenderTable(); clRenderChecks(); clRenderMeta();
+    if (keep) {
+      const el = document.querySelector(`input.closing-date[data-id="${keep[0]}"][data-which="${keep[1]}"]`);
+      if (el) el.focus();
+    }
   }
   function closingSetUse(id, on) {
     const p = clPrefs();
