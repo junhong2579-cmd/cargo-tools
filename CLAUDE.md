@@ -40,6 +40,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 업무 규칙 (사용자 확정 · 데이터로 검증)
 
+- **항차 · B/L 번호 규칙** (2026-12-30 사용자 확정): 2027-01-01 밤 웨이하이 출항 항차부터 항차 = 연도 두 자리 + 순번 세 자리(`27001E/W`), B/L 앞 글자 `JDSNGP` → **`JDNGP`**(글자 수를 맞추려고 S 를 뺌). 예 `JDNGP27001E1001`. **끝 번호 규칙은 그대로**(E12 냉동 · E15 특송 · E3000 · E4000 · W0001 · 끝 영문 = 파트 B/L)라 검증 · 대시보드 · SQL 은 바꾸지 않음. 평택 수입 MRN = 5자리 `27001` → `27SDPF1001I`(해마다 1001 부터), 4자리 → `26SDPF` + (항차 − 53) + `I`. 인천 = `27SDIC2701I`(연도 + SDIC + 항차 + I).
+  - 화물 도구 메일 문구는 항차 자릿수로 옛 · 새 번호를 구분(`isNewVoyage` · `blPrefix` · `ptkMrn`). B/L 앞 글자를 문구에 직접 쓰지 않음.
+  - 캘린더 항차는 `VOYAGE_ERAS`(새 번호가 시작하는 날, 2027-01-02 = 27001E) · `OLD_VOYAGE_BASE`(2026-11-17 = 1186). **2028년에는 첫 항차가 정해지면 `VOYAGE_ERAS` 에 한 줄 추가**(안 하면 27xxx 로 이어짐). 휴항은 같은 번호 체계 안에서만 뺌.
 - **TEU** = 20'×1 + 40'×2 + **45'×2**. 단 **B/L Type E**(여객 수화물 · 엠티 컨테이너 운송)는 실제 화물이 아니므로 TEU 0 이고, **물동량 화면의 컨테이너 개수에서도 빼고 셉니다**(2026-10-21 사용자 확정, 화면 `stripE()`. B/L 상세는 B/L 원래 값). B/L Type E 를 TEU 로 세는 곳은 수출 **공컨 이송**(`mt_teu`)뿐입니다. **Cargo**: F=FCL, L=LCL, E=Empty, B=Bulk. **ITEM** 은 코드(RA, EL 등)를 그대로 표시합니다.
 - 금액은 모두 Collect 기준입니다. **원화** = THC+DOC+WFG+CCF+TSF+PSC, **USD** = FRT+BAF+CAF+CRS+LSS+PSS+**ESC**(ESC 는 달러 항목).
   `Collect TTL` = 원화 + USD × 적용환율이며 전 건에서 이 식이 맞습니다. 엑셀의 `원화발생금액(C)` 컬럼은 일부 행에서 0이라 쓰지 않습니다.

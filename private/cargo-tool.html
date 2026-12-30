@@ -4947,7 +4947,7 @@
         <div class="search-input-wrapper">
           <input type="text" id="searchInput" placeholder="컨테이너 번호를 입력하세요" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
           <textarea id="bulkSearchInput" placeholder="여러 개의 컨테이너 번호를 입력하세요 (한 줄에 하나)" autocomplete="off" spellcheck="false" style="display: none;"></textarea>
-          <input type="text" id="freeTimeSearchInput" placeholder="비엘 번호를 입력하세요 (예: 1177E1709)" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="display: none;" />
+          <input type="text" id="freeTimeSearchInput" placeholder="비엘 번호를 입력하세요 (예: 27001E1709)" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="display: none;" />
 
           <button id="toggleFreeTimeBtn" class="icon-btn" title="프리타임 검색 토글">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -5003,7 +5003,7 @@
         <h2>📌 정보를 입력하세요</h2>
         <div class="form-group row">
           <span class="label" style="width: 46px;">항차</span>
-          <input type="text" id="voyage" placeholder="예: 0979" onfocus="this.select()" autocomplete="off" autocorrect="off" spellcheck="false" />
+          <input type="text" id="voyage" placeholder="예: 27001" onfocus="this.select()" autocomplete="off" autocorrect="off" spellcheck="false" />
         </div>
         <div class="form-group row">
           <span class="label" style="width: 46px;">비엘</span>
@@ -5069,7 +5069,7 @@
             <div class="invoice-diff-title">인보이스 · 이체 금액 불일치 메일</div>
             <div class="invoice-diff-inputs">
               <label class="invoice-field"><span>항차</span>
-                <input type="text" id="invoiceVoyageInput" placeholder="예: 0979" onfocus="this.select()" autocomplete="off" />
+                <input type="text" id="invoiceVoyageInput" placeholder="예: 27001" onfocus="this.select()" autocomplete="off" />
               </label>
               <label class="invoice-field"><span>비엘</span>
                 <input type="text" id="invoiceBlInput" placeholder="예: 1234" onfocus="this.select()" autocomplete="off" />
@@ -5705,8 +5705,8 @@
                       style="padding: 4px; font-size: 11px; width: 100px;" />
                   </label>
                   <label style="display: flex; align-items: center; gap: 4px; font-size: 13px;">
-                    기준 항차: <input type="number" id="calendarBaseVoyage" placeholder="예: 1115"
-                      style="padding: 4px; font-size: 11px; width: 50px;" />
+                    기준 항차: <input type="number" id="calendarBaseVoyage" placeholder="예: 27002"
+                      style="padding: 4px; font-size: 11px; width: 64px;" />
                   </label>
                   <button id="saveCalendarSettingsBtn" style="padding: 4px 8px; font-size: 11px; border-radius: 4px;">설정
                     저장</button>
@@ -8734,7 +8734,7 @@
       toggleFreeTimeBtn.style.color = "#3949ab";
       toggleFreeTimeBtn.style.backgroundColor = "#e8eaf6";
       freeTimeSearchInput.focus();
-      RESULT_EL.textContent = "🔎 항차가 들어간 비엘 번호(예: 1177E1709)를 입력하면 반출기한 · 반납기한을 계산합니다.";
+      RESULT_EL.textContent = "🔎 항차가 들어간 비엘 번호(예: 27001E1709)를 입력하면 반출기한 · 반납기한을 계산합니다.";
 
       // 대량 검색 및 필터 숨기기
       toggleBulkBtn.style.display = "none";
@@ -8795,7 +8795,7 @@
   });
 
   // ⭐ 프리타임 검색: 반출기한 · 반납기한 계산 (2026-11-07 사용자 확정)
-  // - 항차가 들어간 번호(예: 1177E1709)면 계산 카드, 아니면 예전처럼 FREE TIME 시트(추가 프리타임) 목록 검색
+  // - 항차가 들어간 번호(예: 27001E1709)면 계산 카드, 아니면 예전처럼 FREE TIME 시트(추가 프리타임) 목록 검색
   // - 입항일 = 운임 데이터(freight_records.io_date), 없으면 직접 입력
   // - 기본 프리타임: 일반 7+3, 냉동(B/L 번호에 E12) 2+2. FREE TIME 시트 값이 기본과 같으면 기본으로 봄
   // - 기본 프리타임만 예외: 토요일 입항 DEM +1일, 반납기한이 일요일이면 월요일 반납 시 비용 없음
@@ -9228,7 +9228,7 @@
 
   // 예전 방식: FREE TIME 시트(추가 프리타임)에서 부분 검색
   function freeTimeSheetSearch(input) {
-    const hint = `<div class="ft-hint">항차가 들어간 번호(예: 1177E1709)를 입력하면 반출기한 · 반납기한을 계산합니다.</div>`;
+    const hint = `<div class="ft-hint">항차가 들어간 번호(예: 27001E1709)를 입력하면 반출기한 · 반납기한을 계산합니다.</div>`;
     const digitsCount = (input.match(/\d/g) || []).length;
     RESULT_EL.style.textAlign = "";
     RESULT_EL.style.whiteSpace = "";
@@ -9450,14 +9450,26 @@
   // ============================================
   //  기존 기능 유지
   // ============================================
+  // 항차 번호 규칙 (2027-01-01 밤 웨이하이 출항 항차부터): 연도 두 자리 + 순번 세 자리. 끝 번호(E12 · E15 · 파트 A/B …) 규칙은 그대로
+  //  - 5자리 27001 → B/L JDNGP27001E1001, MRN 27SDPF1001I (해마다 1001 부터)
+  //  - 4자리 1205(2026년 이전 규칙) → B/L JDSNGP1205E1001, MRN 26SDPF1152I (항차 − 53)
+  //  새해에도 예전 항차 메일을 보내므로 항차 자릿수로 구분합니다.
+  const isNewVoyage = v => /^\d{5}$/.test(String(v));
+  const blPrefix = v => isNewVoyage(v) || v === "___" ? "JDNGP" : "JDSNGP";
+  // 평택 수입 MRN 전체 (예: 27SDPF1001I)
+  function ptkMrn(v) {
+    if (isNewVoyage(v)) return `${v.slice(0, 2)}SDPF1${v.slice(2)}I`;
+    return /^\d{4}$/.test(v) ? `26SDPF${Number(v) - 53}I` : "___";
+  }
+
   const templates = [
-    (v, b, t, mrn) => `[산동원양] JDSNGP${v}E${b} SEAL NO. 변경에 의한 AN 재전송의 건`,
-    (v, b, t, mrn) => `[산동원양] JDSNGP${v}E${b} 인보이스 정정으로 인한 재전송의 건`,
-    (v, b, t, mrn) => `[산동원양] JDSNGP${v}E${b} 품명 정정으로 인한 AN 재전달`,
-    (v, b, t, mrn) => `[산동원양] JDSNGP${v}E${b} 중량 수량 CBM 변경으로 인한 AN 재전달`,
-    (v, b, t, mrn) => `[산동원양] 선적 취소 안내 /// AN[JDSNGP${v}E${b}] 송부의 건`,
+    (v, b, t, mrn) => `[산동원양] ${blPrefix(v)}${v}E${b} SEAL NO. 변경에 의한 AN 재전송의 건`,
+    (v, b, t, mrn) => `[산동원양] ${blPrefix(v)}${v}E${b} 인보이스 정정으로 인한 재전송의 건`,
+    (v, b, t, mrn) => `[산동원양] ${blPrefix(v)}${v}E${b} 품명 정정으로 인한 AN 재전달`,
+    (v, b, t, mrn) => `[산동원양] ${blPrefix(v)}${v}E${b} 중량 수량 CBM 변경으로 인한 AN 재전달`,
+    (v, b, t, mrn) => `[산동원양] 선적 취소 안내 /// AN[${blPrefix(v)}${v}E${b}] 송부의 건`,
     (v, b, t, mrn) => `현지 문제로 인해 선적이 취소되었습니다. 위에 첨부드린 AN은 메일 발송을 위해 전달된 것으로 무시 부탁드립니다.`,
-    (v, b, t, mrn) => `[산동원양] JDSNGP${v}E${b} SURRENDER 통지의 건`,
+    (v, b, t, mrn) => `[산동원양] ${blPrefix(v)}${v}E${b} SURRENDER 통지의 건`,
     (v, b, t, mrn) => `[산동원양] ${v}E 글로비스 하우스 신고건 AN 전달의 건`,
   ];
   const extendedTemplates = [
@@ -9475,7 +9487,7 @@
   ];
   const extendedTemplates1 = [
     (v, b, t, mrn) => `명일 인바운드 ${t} TEU 예정입니다.`,
-    (v, b, t, mrn, kg) => `${v}E<br>${t} TEU 26SDPF${mrn}I<br>${kg.total} TON (환적 ${kg.ts} TON)`,
+    (v, b, t, mrn, kg) => `${v}E<br>${t} TEU ${mrn}<br>${kg.total} TON (환적 ${kg.ts} TON)`,
   ];
 
 
@@ -9513,7 +9525,7 @@
     } },
     { title: "DO신청 안내", tpl: () => `DO는 프리즘3.0에서 이체증을 첨부하여 신청 부탁드립니다.
    메일로 DO 및 이체증 확인 업무를 하고 있지 않습니다.` },
-    { title: "인천 기본 정보 및 라인운송사", tpl: () => `MRN : 26SDIC+항차+I
+    { title: "인천 기본 정보 및 라인운송사", tpl: () => `MRN : ${Math.max(27, new Date().getFullYear() % 100)}SDIC+항차+I
 MSN : 비엘번호 끝 네자리
 CALL SIGN : C6WS6
 선사코드: SDIC
@@ -9630,7 +9642,7 @@ FAX : 032-770-8925` }
     const voyage = document.getElementById("voyage").value.trim() || "___";
     const bl = document.getElementById("blInput").value.trim() || "___";
     const teu = document.getElementById("teuInput").value.trim() || "___";
-    const mrn = isNaN(Number(voyage)) ? "___" : String(Number(voyage) - 53);
+    const mrn = ptkMrn(voyage);
     // 전체 공지 중량: KG 로 입력 → 톤(천 단위 반올림), 쉼표 표시
     const kgToTon = id => {
       const raw = (document.getElementById(id)?.value || "").trim();
@@ -9791,7 +9803,7 @@ FAX : 032-770-8925` }
     if (diff < 0) {
       badge.classList.add("form1");
       badge.textContent = `양식 1 · 추가 송금 요청 ${abs}원`;
-      text = `JDSNGP${v}E${b} 건 ${reason} 인보이스가 정정되었습니다.
+      text = `${blPrefix(v)}${v}E${b} 건 ${reason} 인보이스가 정정되었습니다.
 
 - 정정 전 인보이스 금액: ${beforeStr} 원
 - 정정 후 인보이스 금액: ${afterStr} 원
@@ -9805,7 +9817,7 @@ FAX : 032-770-8925` }
     } else {
       badge.classList.add("form2");
       badge.textContent = `양식 2 · 차액 ${abs}원 처리 안내`;
-      text = `JDSNGP${v}E${b} 건 ${reason} 차액이 발생하였습니다.
+      text = `${blPrefix(v)}${v}E${b} 건 ${reason} 차액이 발생하였습니다.
 
 - 정정 전 인보이스 금액: ${beforeStr} 원 (입금 완료)
 - 정정 후 인보이스 금액: ${afterStr} 원
@@ -10290,20 +10302,32 @@ FAX : 032-770-8925` }
     const cancelExportCheckbox = document.getElementById('cancelExportCheckbox');
 
     // 초기 기준일자 및 항차 설정
-    if (!localStorage.getItem('myCalendarBaseDate')) {
-      const today = new Date();
-      const day = today.getDay();
-      const prevTuesday = new Date(today);
-      const diffToTuesday = (day >= 2) ? (day - 2) : (day + 5);
-      prevTuesday.setDate(today.getDate() - diffToTuesday);
+    // 항차 번호가 새로 시작하는 해: from = 첫 수입 입항일(토), baseDate = 그다음 화요일, baseVoyage = 그 화요일의 항차
+    // 새해에 번호가 다시 001 부터 시작하면 첫 항차가 정해진 뒤 맨 아래에 한 줄을 추가합니다.
+    const VOYAGE_ERAS = [
+      { from: '2027-01-02', baseDate: '2027-01-05', baseVoyage: 27002 }
+    ];
+    // 4자리 항차(2026년 이전 규칙)의 기준: 2026-11-17(화) = 1186항차 (운임 데이터로 확인)
+    const OLD_VOYAGE_BASE = { baseDate: '2026-11-17', baseVoyage: 1186 };
 
-      const yyyy = prevTuesday.getFullYear();
-      const mm = String(prevTuesday.getMonth() + 1).padStart(2, '0');
-      const dd = String(prevTuesday.getDate()).padStart(2, '0');
-      localStorage.setItem('myCalendarBaseDate', `${yyyy}-${mm}-${dd}`);
+    if (!localStorage.getItem('myCalendarBaseDate') || !localStorage.getItem('myCalendarBaseVoyage')) {
+      localStorage.setItem('myCalendarBaseDate', OLD_VOYAGE_BASE.baseDate);
+      localStorage.setItem('myCalendarBaseVoyage', String(OLD_VOYAGE_BASE.baseVoyage));
     }
-    if (!localStorage.getItem('myCalendarBaseVoyage')) {
-      localStorage.setItem('myCalendarBaseVoyage', '1115');
+
+    // 그 날짜에 쓸 기준 { baseDate, baseVoyage, cancelFrom }. cancelFrom = 이 날부터의 휴항만 번호에서 뺌('' = 모두)
+    // 화면에서 저장한 기준은 같은 번호 체계(4자리 · 그해 5자리)의 날짜에만 씁니다.
+    function voyageBaseFor(dateStr) {
+      const savedDate = localStorage.getItem('myCalendarBaseDate') || '';
+      const savedVoyage = parseInt(localStorage.getItem('myCalendarBaseVoyage'), 10);
+      const era = VOYAGE_ERAS.filter(e => dateStr >= e.from).pop();
+      if (!era) {
+        if (savedDate && savedVoyage < 10000) return { baseDate: savedDate, baseVoyage: savedVoyage, cancelFrom: '' };
+        return { ...OLD_VOYAGE_BASE, cancelFrom: OLD_VOYAGE_BASE.baseDate };
+      }
+      const sameYear = Math.floor(savedVoyage / 1000) === Math.floor(era.baseVoyage / 1000);
+      if (savedDate >= era.from && sameYear) return { baseDate: savedDate, baseVoyage: savedVoyage, cancelFrom: savedDate };
+      return { baseDate: era.baseDate, baseVoyage: era.baseVoyage, cancelFrom: era.from };
     }
 
     baseDateInput.value = localStorage.getItem('myCalendarBaseDate');
@@ -10326,11 +10350,8 @@ FAX : 032-770-8925` }
 
     // 날짜별 항차 자동 계산 함수 (휴항 반영)
     function calculateVoyageForDate(dateStr) {
-      const baseDateStr = localStorage.getItem('myCalendarBaseDate');
-      const baseVoyageStr = localStorage.getItem('myCalendarBaseVoyage');
-      if (!baseDateStr || !baseVoyageStr) return null;
-
-      const baseDate = new Date(baseDateStr.replace(/-/g, '/'));
+      const base = voyageBaseFor(dateStr);
+      const baseDate = new Date(base.baseDate.replace(/-/g, '/'));
       const targetDate = new Date(dateStr.replace(/-/g, '/'));
       const targetDay = targetDate.getDay();
 
@@ -10353,8 +10374,7 @@ FAX : 032-770-8925` }
         Date.UTC(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate());
       const dayDiff = Math.floor(msDiff / (1000 * 60 * 60 * 24));
       const weeks = Math.floor(dayDiff / 7);
-      const baseVoyageNum = parseInt(baseVoyageStr, 10);
-      const weekStartVoyage = baseVoyageNum + (3 * weeks);
+      const weekStartVoyage = base.baseVoyage + (3 * weeks);
 
       let rawImport = null;
       let rawExport = null;
@@ -10378,11 +10398,10 @@ FAX : 032-770-8925` }
       const isImportCanceled = importCancels.includes(dateStr);
       const isExportCanceled = exportCancels.includes(dateStr);
 
-      let importOffset = 0;
-      let exportOffset = 0;
-
-      importCancels.forEach(cDate => { if (cDate < dateStr) importOffset++; });
-      exportCancels.forEach(cDate => { if (cDate < dateStr) exportOffset++; });
+      // 기준일 ~ 그 날짜 사이의 휴항 수만큼 번호가 밀림 (기준일보다 앞 날짜는 반대로 더함)
+      const cancelsBefore = (list, d) => list.filter(cDate => cDate < d).length;
+      const importOffset = cancelsBefore(importCancels, dateStr) - cancelsBefore(importCancels, base.cancelFrom);
+      const exportOffset = cancelsBefore(exportCancels, dateStr) - cancelsBefore(exportCancels, base.cancelFrom);
 
       const res = {};
       if (rawImport !== null) {
