@@ -20,4 +20,5 @@ scripts/dash-test/pg12/
 scripts/dash-test/pgall/
 scripts/dash-test/pgsail/
 scripts/dash-test/pgclose/
+scripts/dash-test/pgex12/
 scripts/dash-test/shots/

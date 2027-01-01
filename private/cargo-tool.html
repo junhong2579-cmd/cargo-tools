@@ -4745,6 +4745,26 @@
     .dark-mode .closing-check-table td, .dark-mode .closing-field, .dark-mode .closing-period { color: #d1d5db; }
     .dark-mode .closing-run:not(.ghost) { background: #2c5282; border-color: #2c5282; color: #fff; }
     .dark-mode .closing-link { color: #93c5fd; }
+    /* 월 마감 · 특송 실적 */
+    .closing-views { display: flex; border-bottom: 1px solid #d1d5db; margin-bottom: 16px; }
+    .closing-view-btn { border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; border-radius: 0; box-shadow: none; background: none; color: #6b7280; padding: 8px 16px; font-size: 14px; font-weight: 500; font-family: inherit; cursor: pointer; }
+    .closing-view-btn.active { color: #111827; font-weight: 700; border-bottom-color: #1e3a5f; }
+    .ex-perf td.num { padding: 7px 8px; }
+    .ex-perf td.sum { font-weight: 700; background: #f9fafb; }
+    .ex-perf td.name { min-width: 84px; white-space: nowrap; }
+    .ex-copy-cell { white-space: nowrap; font-size: 12px; color: #6b7280; }
+    .closing-view-btn:hover { background: none; color: #111827; transform: none; box-shadow: none; }
+    .ex-list-wrap { max-height: 420px; overflow: auto; margin-top: 8px; }
+    .closing-check-table .ex-list-wrap { max-height: 240px; }
+    .ex-check { table-layout: fixed; }
+    .ex-list-wrap .closing-mini { margin-top: 0; }
+    .ex-list-wrap .closing-mini th, .ex-list-wrap .closing-mini td { white-space: nowrap; }
+    .ex-list-wrap .closing-mini th { position: sticky; top: 0; width: auto; }
+    .dark-mode .closing-view-btn:hover { color: #fff; }
+    .dark-mode .closing-views { border-color: #374151; }
+    .dark-mode .closing-view-btn { color: #9ca3af; }
+    .dark-mode .closing-view-btn.active { color: #fff; border-bottom-color: #93c5fd; }
+    .dark-mode .ex-perf td.sum { background: #1f2937; }
   </style>
 </head>
 
@@ -5587,6 +5607,26 @@
     <div id="tab-content-closing" class="tab-content">
       <div class="card closing-card">
         <div id="closingDenied" class="closing-denied" style="display: none;">월 마감은 관리자만 쓸 수 있습니다.</div>
+        <div id="closingViews" class="closing-views">
+          <button type="button" class="closing-view-btn active" data-view="closing" onclick="closingSetView('closing')">업체 마감</button>
+          <button type="button" class="closing-view-btn" data-view="express" onclick="closingSetView('express')">특송 실적</button>
+        </div>
+
+        <div id="expressMain" style="display: none;">
+          <div class="closing-head">
+            <h2>특송 실적</h2>
+            <p class="closing-sub">클라우드 운임 데이터로 요일별 특송 실적을 냅니다. [복사]를 누른 뒤 실적 엑셀의 안내된 칸에 붙여넣으세요.</p>
+          </div>
+          <div class="closing-controls">
+            <label class="closing-field">실적월
+              <input type="month" id="expressYm" onchange="expressSetYm(this.value)">
+            </label>
+            <button type="button" id="expressRunBtn" class="closing-run" onclick="runExpress()">실적 조회</button>
+          </div>
+          <div id="expressMsg" class="closing-msg" style="display: none;"></div>
+          <div id="expressResult"></div>
+        </div>
+
         <div id="closingMain">
           <div class="closing-head">
             <h2>수입 월 마감</h2>
@@ -17476,14 +17516,228 @@ FAX : 032-770-8925` }
     const box = document.getElementById('tab-content-closing');
     if (!box) return;
     const denied = document.getElementById('closingDenied'), main = document.getElementById('closingMain');
-    if (!g_isUserAdmin) { denied.style.display = 'block'; main.style.display = 'none'; return; }
-    denied.style.display = 'none'; main.style.display = '';
+    const views = document.getElementById('closingViews'), express = document.getElementById('expressMain');
+    if (!g_isUserAdmin) { denied.style.display = 'block'; main.style.display = 'none'; views.style.display = 'none'; express.style.display = 'none'; return; }
+    denied.style.display = 'none'; views.style.display = '';
     if (!closingInited) {
       closingInited = true;
       closingSetCha('2차');
+      document.getElementById('expressYm').value = clDefaultYm('2차');
       clRenderFiles();
     }
+    closingSetView(closingView);
     closingRefreshMeta();
+  }
+
+  // ============================================
+  //  특송 실적 (월 마감 탭 안) · 2027-01-01
+  //  매달 공유하는 '산동원양해운 특송 실적' 엑셀의 한 달 줄을 만듭니다 (엑셀 칸 순서 그대로 복사).
+  //  · 특송 = B/L Type X, 요일 = 입항일, 항차 = 그 요일에 입항한 수입 항차 수, TEU = 20' + (40' + 45') × 2
+  //  · 도착지 = 대시보드와 같은 규칙(SQL dash_ex_dest): REMARK 인천 → 부산 → ACT 자가 장치장 목록(ex_act_bl) → 나머지 평택
+  //    배정장소는 계산에 쓰지 않고 '확인할 B/L' 을 찾는 데만 씁니다.
+  //  · DB 는 읽기만 합니다 (closing_rows · ex_act_bl).
+  // ============================================
+  const EX_DAYS = [{ d: 2, n: '화' }, { d: 4, n: '목' }, { d: 6, n: '토' }];
+  const EX_DAY_NAMES = '일월화수목금토';
+  // row1 = 실적 엑셀 그 시트의 1월 줄 번호 (평택 시트는 수식이라 붙여넣지 않음)
+  const EX_ROWS = [
+    { k: 'T', n: '전체', sheet: '산동원양(실적)', row1: 8 },
+    { k: 'P', n: '평택', note: '엑셀 수식이 계산' },
+    { k: 'A', n: 'ACT자가', sheet: '에이씨티 자가장치장', row1: 7 },
+    { k: 'I', n: '인천', sheet: '인천특송 보세', row1: 7 },
+    { k: 'B', n: '부산', sheet: '부산특송 보세', row1: 7 }
+  ];
+  let closingView = 'closing';
+  let expressState = null; // 마지막 조회 결과 (달을 바꾸면 비움)
+  let expressSeq = 0;      // 조회 중에 달을 바꾸면 늦게 온 결과를 버림
+
+  function closingSetView(view) {
+    closingView = view;
+    document.querySelectorAll('.closing-view-btn').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+    document.getElementById('closingMain').style.display = view === 'closing' ? '' : 'none';
+    document.getElementById('expressMain').style.display = view === 'express' ? '' : 'none';
+  }
+  function expressMsg(html, kind) {
+    const el = document.getElementById('expressMsg');
+    el.className = 'closing-msg' + (kind ? ' ' + kind : '');
+    el.innerHTML = html;
+    el.style.display = html ? 'block' : 'none';
+  }
+  function expressSetYm() {
+    expressSeq++;
+    expressState = null;
+    expressMsg('');
+    document.getElementById('expressResult').innerHTML = '';
+    document.getElementById('expressRunBtn').disabled = false;
+  }
+
+  /** ACT 자가 장치장 목록 중 주어진 B/L 만 (주소 길이 · 1,000건 제한을 피해 나눠 받음) */
+  async function exActSet(bls) {
+    const parts = [];
+    for (let i = 0; i < bls.length; i += 150) parts.push(bls.slice(i, i + 150));
+    const res = await Promise.all(parts.map(p => supabaseClient.from('ex_act_bl').select('bl_no').in('bl_no', p)));
+    const set = new Set();
+    res.forEach(({ data, error }) => {
+      if (error) throw new Error('ACT 자가 장치장 목록을 받지 못했습니다: ' + error.message);
+      data.forEach(r => set.add(r.bl_no));
+    });
+    return set;
+  }
+
+  /** 운임 기록 + ACT 목록 → 도착지별 실적 · 확인할 B/L */
+  function exSummarize(rows, act) {
+    const voy = new Map(); // 항차 번호 → 입항일들 (특송이 없는 항차도 셈)
+    rows.forEach(r => {
+      const d = clParseDate(r.io_date), v = String(r.voyage || '').replace(/\D/g, '');
+      if (!d || !v) return;
+      if (!voy.has(v)) voy.set(v, new Set());
+      voy.get(v).add(clYmd(d));
+    });
+    const wdOf = ymd => new Date(ymd + 'T00:00:00Z').getUTCDay();
+    const voyages = EX_DAYS.map(x => [...voy.values()].filter(s => [...s].some(d => wdOf(d) === x.d)).length);
+
+    const list = rows.filter(r => String(r.bt || '').trim() === 'X').map(r => {
+      const d = clParseDate(r.io_date), rm = String(r.remark || ''), inAct = act.has(r.bl_no);
+      const c20 = clNum(r.twenty) || 0, c40 = clNum(r.forty) || 0, c45 = clNum(r.forty_five) || 0;
+      return {
+        bl: r.bl_no, ymd: clYmd(d), wd: d.getUTCDay(), voy: String(r.voyage || '').replace(/\D/g, ''), cons: r.consignee || '',
+        remark: rm, place: r.place || '', inAct, c20, c40, c45, has: c20 + c40 + c45 > 0,
+        dest: rm.includes('인천') ? 'I' : rm.includes('부산') ? 'B' : inAct ? 'A' : 'P'
+      };
+    }).sort((a, b) => a.ymd.localeCompare(b.ymd) || a.bl.localeCompare(b.bl));
+
+    const cells = {}; // 도착지 → [화20, 화40·45, 목20, 목40·45, 토20, 토40·45]
+    EX_ROWS.forEach(x => { cells[x.k] = [0, 0, 0, 0, 0, 0]; });
+    list.forEach(x => {
+      const i = EX_DAYS.findIndex(d => d.d === x.wd);
+      if (i < 0) return;
+      ['T', x.dest].forEach(k => { cells[k][i * 2] += x.c20; cells[k][i * 2 + 1] += x.c40 + x.c45; });
+    });
+
+    const box = list.filter(x => x.has);
+    const isAct = x => x.place.includes('에이씨티'), isCy = x => /카페리\s*CY/i.test(x.place);
+    const voyAct = new Set(list.filter(x => x.inAct).map(x => x.voy));
+    return {
+      voyages, cells, list,
+      otherDay: list.filter(x => x.has && !EX_DAYS.some(d => d.d === x.wd)),
+      otherVoy: [...voy].filter(([, s]) => [...s].some(d => !EX_DAYS.some(x => x.d === wdOf(d)))).map(([v, s]) => `${v} (${[...s].map(d => `${d} ${EX_DAY_NAMES[wdOf(d)]}`).join(', ')})`),
+      splitVoy: [...voy].filter(([, s]) => s.size > 1).map(([v, s]) => `${v} (${[...s].sort().join(', ')})`),
+      actCount: list.filter(x => x.inAct).length,
+      actNoVoy: [...new Set(box.map(x => x.voy))].filter(v => !voyAct.has(v)).sort(),
+      actMissing: box.filter(x => x.dest === 'P' && isAct(x)),
+      actElse: box.filter(x => x.dest === 'A' && !isAct(x)),
+      cyPlain: box.filter(x => x.dest === 'P' && isCy(x)),
+      lastDay: rows.map(r => clYmd(clParseDate(r.io_date))).sort().pop() || ''
+    };
+  }
+
+  async function runExpress() {
+    if (!g_isUserAdmin) { alert('특송 실적은 관리자만 쓸 수 있습니다.'); return; }
+    const ym = document.getElementById('expressYm').value;
+    if (!/^\d{4}-\d{2}$/.test(ym)) { expressMsg('실적월을 골라 주세요.', 'error'); return; }
+    const btn = document.getElementById('expressRunBtn'), seq = ++expressSeq;
+    const [y, m] = ym.split('-').map(Number);
+    btn.disabled = true;
+    expressState = null;
+    document.getElementById('expressResult').innerHTML = '';
+    expressMsg('운임 데이터를 받는 중…');
+    try {
+      const data = await clRpc('closing_rows', { f: { from: `${ym}-01`, to: `${ym}-${clPad(clLastDay(y, m))}` } });
+      const rows = data.rows || [];
+      const act = await exActSet(rows.filter(r => String(r.bt || '').trim() === 'X').map(r => r.bl_no));
+      if (seq !== expressSeq) return;
+      if (!rows.length) { expressMsg(`${y}년 ${m}월에 입항한 운임 데이터가 없습니다.`, 'error'); return; }
+      const ups = rows.map(r => r.updated_at).filter(Boolean).sort();
+      expressState = { ym, y, m, up: ups[ups.length - 1], badDates: (data.badDates || []).length, ...exSummarize(rows, act) };
+      expressMsg('');
+      expressRender();
+    } catch (e) {
+      console.error(e);
+      if (seq === expressSeq) expressMsg(clEsc(e.message || String(e)), 'error');
+    } finally {
+      if (seq === expressSeq) btn.disabled = false;
+    }
+  }
+
+  const exTeu = c => c[0] + c[2] + c[4] + (c[1] + c[3] + c[5]) * 2;
+  const exAvg = (teu, n) => n ? (teu / n).toFixed(1) : '-';
+  const exPasteCell = (x, m) => `${x.k === 'T' ? 'B' : 'F'}${x.row1 + m - 1}`;
+  /** 엑셀 한 줄 (탭 구분). 전체 = 항차 + 합계 수식 + 실적, 나머지 = 실적만(0 은 빈칸, 기존 엑셀과 같음) */
+  function exCopyText(k) {
+    const s = expressState, x = EX_ROWS.find(r => r.k === k), c = s.cells[k];
+    if (k !== 'T') return c.map(v => v || '').join('\t');
+    const r = x.row1 + s.m - 1;
+    return [...s.voyages, `=SUM(B${r}:D${r})`, ...c].join('\t');
+  }
+  function expressCopy(k, btn) {
+    if (!expressState) return;
+    navigator.clipboard.writeText(exCopyText(k)).then(() => {
+      btn.textContent = '복사됨';
+      setTimeout(() => { btn.textContent = '복사'; }, 1500);
+    }).catch(() => alert('복사하지 못했습니다. 화면을 한 번 누른 뒤 다시 시도해 주세요.'));
+  }
+
+  function exBlTable(list) {
+    const dest = k => EX_ROWS.find(r => r.k === k).n;
+    return `<table class="closing-mini"><thead><tr><th>입항일</th><th>항차</th><th>B/L NO</th><th>Consignee</th><th>20'</th><th>40'</th><th>45'</th><th>배정장소</th><th>REMARK</th><th>집계</th></tr></thead><tbody>`
+      + list.map(x => `<tr><td>${x.ymd} ${EX_DAY_NAMES[x.wd]}</td><td>${clEsc(x.voy)}</td><td>${clEsc(x.bl)}</td><td>${clEsc(x.cons)}</td><td class="num">${x.c20 || ''}</td><td class="num">${x.c40 || ''}</td><td class="num">${x.c45 || ''}</td><td>${clEsc(x.place)}</td><td>${clEsc(x.remark)}</td><td>${dest(x.dest)}</td></tr>`).join('')
+      + '</tbody></table>';
+  }
+
+  function expressRender() {
+    const s = expressState, nV = s.voyages.reduce((a, b) => a + b, 0);
+    const num = (v, cls) => `<td class="num${cls ? ' ' + cls : ''}">${v}</td>`;
+    const body = EX_ROWS.map(x => {
+      const c = s.cells[x.k], teu = exTeu(c);
+      const copy = x.sheet
+        ? `<button type="button" class="closing-file-btn" onclick="expressCopy('${x.k}', this)">복사</button> ${clEsc(x.sheet)} <b>${exPasteCell(x, s.m)}</b>`
+        : clEsc(x.note);
+      return `<tr><td class="name">${x.n}</td>${s.voyages.map(v => num(v)).join('')}${num(nV, 'sum')}${c.map(v => num(clFmtInt(v))).join('')}${num(clFmtInt(teu), 'sum')}`
+        + s.voyages.map((v, i) => num(exAvg(c[i * 2] + c[i * 2 + 1] * 2, v))).join('') + num(exAvg(teu, nV), 'sum') + `<td class="ex-copy-cell">${copy}</td></tr>`;
+    }).join('');
+
+    const end = `${s.ym}-${clPad(clLastDay(s.y, s.m))}`;
+    const check = (title, bad, okText) => `<tr><th>${title}</th><td>${bad || `<span class="closing-pass">${okText}</span>`}</td></tr>`;
+    const bls = (list, text) => list.length ? `<span class="closing-warn">${list.length}건</span> · ${text}<div class="ex-list-wrap">${exBlTable(list)}</div>` : '';
+    const dayBad = [
+      s.otherVoy.length ? `<span class="closing-warn">화 · 목 · 토가 아닌 날 입항한 항차:</span> ${clEsc(s.otherVoy.join(', '))} · 표에 들어가지 않습니다.` : '',
+      s.splitVoy.length ? `<span class="closing-warn">입항일이 두 가지인 항차:</span> ${clEsc(s.splitVoy.join(', '))} · 항차 수가 많게 셀 수 있습니다.` : '',
+      s.otherDay.length ? `<div class="ex-list-wrap">${exBlTable(s.otherDay)}</div>` : '',
+      s.badDates ? `<span class="closing-warn">입항일을 읽지 못한 B/L ${s.badDates}건</span> (전체 기간)` : ''
+    ].filter(Boolean).join('<br>');
+    const actBad = s.actNoVoy.length
+      ? `<span class="closing-warn">목록에 B/L 이 하나도 없는 항차: ${clEsc(s.actNoVoy.join(', '))}</span><div class="closing-note">이 항차의 ACT 화물은 평택으로 집계됩니다. 대시보드 [데이터 올리기]에 최신 취합 엑셀을 올린 뒤 다시 조회하세요.</div>` : '';
+
+    document.getElementById('expressResult').innerHTML = `
+      <div class="closing-meta">
+        <span><span class="closing-meta-label">${s.m}월 데이터 최종 업로드</span><b>${clFmtTime(s.up)}</b></span>
+        <span><span class="closing-meta-label">마지막 입항일</span><b>${s.lastDay}</b></span>
+        <span><span class="closing-meta-label">특송 B/L</span><b>${clFmtInt(s.list.length)}건</b></span>
+        <span><span class="closing-meta-label">ACT 목록과 일치</span><b>${clFmtInt(s.actCount)}건</b></span>
+      </div>
+      <div class="closing-table-wrap"><table class="closing-table ex-perf">
+        <thead>
+          <tr><th rowspan="3">구분</th><th colspan="4">항차</th><th colspan="7">실적</th><th colspan="4">항차평균 (TEU)</th><th rowspan="3">엑셀에 붙여넣을 칸</th></tr>
+          <tr>${EX_DAYS.map(d => `<th rowspan="2">${d.n}</th>`).join('')}<th rowspan="2">합계</th>${EX_DAYS.map(d => `<th colspan="2">${d.n}</th>`).join('')}<th rowspan="2">합계<br>TEU</th>${EX_DAYS.map(d => `<th rowspan="2">${d.n}</th>`).join('')}<th rowspan="2">합계</th></tr>
+          <tr>${EX_DAYS.map(() => `<th>20'</th><th>40',45'</th>`).join('')}</tr>
+        </thead>
+        <tbody>${body}</tbody>
+      </table></div>
+      <div class="closing-section">
+        <div class="closing-section-title">확인할 것</div>
+        <table class="closing-check-table ex-check"><tbody>
+          ${check('ACT 자가 장치장 목록', actBad, '모든 특송 항차가 목록에 있음')}
+          ${check('배정장소는 에이씨티, 목록에 없음', bls(s.actMissing, '평택으로 집계했습니다. ACT 화물이면 목록에 추가해 주세요.'), '없음')}
+          ${check('목록에 있음, 배정장소는 다른 곳', bls(s.actElse, '목록을 따라 ACT자가로 집계했습니다.'), '없음')}
+          ${check('배정장소는 카페리CY, REMARK 에 인천 · 부산 없음', bls(s.cyPlain, '평택으로 집계했습니다. 인천 · 부산 화물인지 확인해 주세요.'), '없음')}
+          ${check('입항 요일 · 날짜', dayBad, '모두 화 · 목 · 토 입항')}
+          ${check('데이터 범위', s.lastDay < end && (new Date(end) - new Date(s.lastDay)) / 864e5 >= 3 ? `<span class="closing-warn">마지막 입항일이 ${s.lastDay} 입니다.</span> 월말 항차가 빠지지 않았는지 확인해 주세요.` : '', `${s.lastDay} 입항분까지 있음`)}
+        </tbody></table>
+      </div>
+      <details class="closing-files-box">
+        <summary>특송 B/L 목록 <span class="closing-dim">컨테이너가 있는 ${clFmtInt(s.list.filter(x => x.has).length)}건</span></summary>
+        <div class="ex-list-wrap">${exBlTable(s.list.filter(x => x.has))}</div>
+      </details>`;
   }
 </script>
 </html>

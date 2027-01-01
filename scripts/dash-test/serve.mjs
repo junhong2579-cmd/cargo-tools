@@ -96,6 +96,16 @@ http.createServer(async (req, res) => {
     if (req.method === 'GET' && url.pathname === '/rest/v1/freight_records') {
       try { return send(200, await selectFreight(url.searchParams)); } catch (e) { return send(400, { message: e.message, code: e.code }); }
     }
+    if (req.method === 'GET' && url.pathname === '/rest/v1/ex_act_bl') { // 특송 실적: bl_no=in.(A,B,...)
+      const bls = (/^in\.\((.*)\)$/.exec(url.searchParams.get('bl_no') || '') || ['', ''])[1].split(',').map((x) => x.replace(/"/g, ''));
+      try {
+        return send(200, await db.transaction(async (tx) => {
+          await tx.query(`select set_config('request.jwt.claims', $1, true)`, [JSON.stringify(CLAIMS)]);
+          await tx.exec('set local role authenticated');
+          return (await tx.query('select bl_no from public.ex_act_bl where bl_no = any($1::text[]) limit 1000', [bls])).rows;
+        }));
+      } catch (e) { return send(400, { message: e.message, code: e.code }); }
+    }
     if (req.method === 'POST' && url.pathname.startsWith('/rest/v1/') && !url.pathname.startsWith('/rest/v1/rpc/')) {
       let body = ''; for await (const c of req) body += c;
       try {
