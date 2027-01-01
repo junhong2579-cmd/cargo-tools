@@ -1,0 +1,130 @@
+/* 대시보드 Fluent 2 (theme.js 가 켰을 때만 불러온다). 색 · 크기는 Figma "Microsoft Fluent 2 Web", 강조 기준은 fluent2.microsoft.design:
+   브랜드 색 = 주된 버튼 · 선택 상태 · 핵심 숫자에만(넓은 면에는 쓰지 않음), 상태 색은 뜻이 있을 때만, 글자 대비 4.5:1. */
+html.fluent {
+  --navy-900: #242424; --navy-800: #242424; --navy-700: #0f6cbd; --navy-500: #115ea3; --navy-300: #77b7f7; --navy-100: #ebf3fc; --navy-50: #fafafa;
+  --bg: #f5f5f5; --surface: #ffffff; --line: #e0e0e0; --line-strong: #d1d1d1; --ink: #242424; --muted: #616161; --faint: #707070;
+  --gold: #ca5010; --up: #0e700e; --down: #b10e1c;
+  --font: "Segoe UI", Pretendard, "Noto Sans KR", "Malgun Gothic", sans-serif; --font-serif: var(--font);
+  --radius: 4px; --header-h: 56px;
+  --sh2: 0 0 2px rgba(0,0,0,.12), 0 1px 2px rgba(0,0,0,.14);
+  --sh4: 0 0 2px rgba(0,0,0,.12), 0 2px 4px rgba(0,0,0,.14);
+  --sh64: 0 0 8px rgba(0,0,0,.2), 0 32px 64px rgba(0,0,0,.24);
+}
+.fluent :focus-visible { outline: 2px solid #242424; outline-offset: 1px; }
+
+/* 머리 */
+.fluent .topbar { background: var(--surface); color: var(--ink); border-bottom: 1px solid var(--line); box-shadow: var(--sh2); }
+.fluent .brand-mark { background: var(--navy-700); color: #fff; border: 0; border-radius: 4px; padding: 6px 8px; letter-spacing: 0; font-weight: 600; line-height: 16px; }
+.fluent .brand h1 { font-size: 16px; line-height: 22px; font-weight: 600; letter-spacing: 0; }
+.fluent .brand p { color: var(--muted); }
+
+/* 버튼 */
+.fluent .btn { min-height: 32px; padding: 5px 12px; font-size: 14px; line-height: 20px; font-weight: 600; }
+.fluent .btn:hover { background: #f5f5f5; border-color: #c7c7c7; }
+.fluent .btn:active { background: #e0e0e0; }
+.fluent .btn:disabled { background: #f0f0f0; color: #bdbdbd; border-color: #e0e0e0; cursor: not-allowed; }
+.fluent .topbar .btn { background: var(--surface); color: var(--ink); border-color: var(--line-strong); }
+.fluent .topbar .btn:hover { background: #f5f5f5; }
+.fluent .btn.primary, .fluent .topbar .btn.primary, .fluent .report-toolbar .btn.primary { background: #0f6cbd; border-color: #0f6cbd; color: #fff; }
+.fluent .btn.primary:hover, .fluent .topbar .btn.primary:hover, .fluent .report-toolbar .btn.primary:hover { background: #115ea3; border-color: #115ea3; }
+.fluent .btn.primary:active { background: #0c3b5e; }
+.fluent .btn.primary:disabled { background: #f0f0f0; color: #bdbdbd; border-color: #e0e0e0; }
+.fluent .btn.link { min-height: 0; padding: 2px 4px; font-size: 12px; line-height: 16px; font-weight: 400; color: #115ea3; text-decoration: none; }
+.fluent .btn.link:hover { background: none; text-decoration: underline; }
+
+/* 골라 쓰는 버튼 묶음: 고른 것만 흰 바탕 + 파란 글자 */
+.fluent .seg, .fluent .topbar .dir-switch { background: #f0f0f0; border: 0; padding: 2px; gap: 2px; overflow: visible; }
+.fluent .seg button, .fluent .topbar .dir-switch button { border: 0; border-radius: 4px; color: #424242; }
+.fluent .seg button:hover, .fluent .topbar .dir-switch button:hover { background: #e0e0e0; color: var(--ink); }
+.fluent .seg button[aria-pressed="true"], .fluent .topbar .dir-switch button[aria-pressed="true"] { background: #fff; color: #0f6cbd; font-weight: 600; box-shadow: var(--sh2); }
+.fluent .chip[aria-pressed="true"], .fluent .presets button[aria-pressed="true"] { border-color: #0f6cbd; color: #115ea3; }
+.fluent .chip:hover, .fluent .presets button:hover { background: #f5f5f5; border-color: #c7c7c7; }
+.fluent .chip[aria-pressed="true"]:hover, .fluent .presets button[aria-pressed="true"]:hover { background: #cfe4fa; border-color: #0f6cbd; }
+.fluent .fchip { border-radius: 4px; }
+.fluent .fchip button { border-radius: 4px; }
+
+/* 입력칸 */
+.fluent .date-range input, .fluent .table-tools input[type="search"], .fluent .modal-body select, .fluent .modal-body input[type="search"] { border-color: var(--line-strong); border-bottom-color: #616161; border-radius: 4px; min-height: 32px; outline: none; }
+.fluent .date-range input:focus, .fluent .table-tools input[type="search"]:focus, .fluent .modal-body select:focus, .fluent .modal-body input[type="search"]:focus { border-bottom-color: #0f6cbd; box-shadow: inset 0 -1px 0 #0f6cbd; }
+.fluent .msel:focus-within { border-bottom-color: #0f6cbd; box-shadow: inset 0 -1px 0 #0f6cbd; }
+.fluent ::placeholder { color: #707070; opacity: 1; }
+.fluent input[type="checkbox"] { accent-color: #0f6cbd; }
+
+/* 조회 조건 */
+.fluent .filters-head h2 { font-size: 16px; line-height: 22px; font-weight: 600; }
+.fluent .fgroup h3 { font-size: 14px; font-weight: 600; color: var(--ink); }
+.fluent .hint, .fluent .fgroup h3 small { font-size: 12px; }
+
+/* 제목 · 카드 */
+.fluent .main-head h2 { font-size: 24px; line-height: 32px; font-weight: 600; }
+.fluent .panel, .fluent .kpi { border-color: transparent; box-shadow: var(--sh4); }
+.fluent .panel > header { padding: 12px 16px; }
+.fluent .panel > header h3 { font-size: 16px; line-height: 22px; font-weight: 600; }
+.fluent .panel > header h3 small { font-size: 12px; }
+.fluent .chart-note, .fluent .kpi .k-sub { font-size: 12px; }
+
+/* 핵심 숫자 */
+.fluent .kpi { padding: 16px; }
+.fluent .kpi .k-value { font-size: 28px; line-height: 36px; font-weight: 600; letter-spacing: -.2px; }
+.fluent .kpi .k-value small { font-size: 14px; font-weight: 400; }
+.fluent .kpis .kpi:first-child:not([data-st]) { box-shadow: inset 0 3px 0 #0f6cbd, var(--sh4); }
+.fluent .kpis .kpi:first-child:not([data-st]) .k-value { color: #0f6cbd; }
+.fluent .delta.up, .fluent .delta.down { font-weight: 600; }
+.fluent .delta em { font-weight: 400; }
+.fluent .kpi[data-st]:hover { border-color: #c7c7c7; }
+.fluent .kpi[data-st][aria-pressed="true"] { border-color: #0f6cbd; box-shadow: inset 0 0 0 1px #0f6cbd, var(--sh4); }
+.fluent .kpi .k-dot[style*="#a8842c"] { background: #ca5010 !important; }
+.fluent .kpi .k-dot[style*="#5b7fa6"] { background: #479ef5 !important; }
+.fluent .kpi .k-dot[style*="#1f3a5f"] { background: #0f6cbd !important; }
+.fluent .kpi .k-dot[style*="#c9a23a"] { background: #eaa300 !important; }
+.fluent .kpi .k-dot[style*="#a3403a"] { background: #c50f1f !important; }
+
+/* 탭: 고른 탭만 굵은 글자 + 파란 밑줄 */
+.fluent .view-switch { box-shadow: inset 0 -1px 0 var(--line); }
+.fluent .view-switch button, .fluent .tabs button { position: relative; padding: 12px; font-size: 14px; line-height: 20px; color: #424242; border-bottom: 0; }
+.fluent .view-switch button[aria-selected="true"], .fluent .tabs button[aria-selected="true"] { color: var(--ink); font-weight: 600; }
+.fluent .view-switch button::after, .fluent .tabs button::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 0; height: 3px; border-radius: 2px; }
+.fluent .view-switch button:hover::after, .fluent .tabs button:hover::after { background: #c7c7c7; }
+.fluent .view-switch button[aria-selected="true"]::after, .fluent .tabs button[aria-selected="true"]::after { background: #0f6cbd; }
+
+/* 표 */
+.fluent table.data th { font-weight: 600; color: var(--ink); }
+.fluent table.data th.sortable:hover, .fluent table.data tbody tr:hover { background: #f5f5f5; }
+.fluent table.data tfoot td { font-weight: 600; }
+.fluent .bar-cell i, .fluent .share i, .fluent .ratio .r-bar, .fluent .ratio .r-bar span { border-radius: 2px; }
+.fluent .ratio .r-bar { background: #e0e0e0; }
+.fluent .ratio .r-bar span + span { background: #b4d6fa; }
+.fluent .qc-item .q-count { font-weight: 600; }
+
+/* 상태 표시 */
+.fluent .st-badge { border-radius: 4px; }
+.fluent .st-new { background: #fff9f5; color: #bc4b09; border-color: #fdcfb4; }
+.fluent .st-back, .fluent .st-keep { background: #ebf3fc; color: #115ea3; border-color: #b4d6fa; }
+.fluent .st-warn { background: #fefbf4; color: #835b00; border-color: #f9e2ae; }
+.fluent .st-lost { background: #fdf3f4; color: #b10e1c; border-color: #eeacb2; }
+.fluent .st-gone { background: #f0f0f0; color: #616161; }
+.fluent .notice { background: #fff9f5; border-color: #fdcfb4; color: #8a3707; }
+.fluent .notice.error { background: #fdf3f4; border-color: #eeacb2; color: #b10e1c; }
+.fluent .loadbar::before { background: #0f6cbd; }
+
+/* 창 */
+.fluent .modal { background: rgba(0,0,0,.4); }
+.fluent .modal-card { box-shadow: var(--sh64); }
+.fluent .modal-card > header, .fluent .modal-card > footer { border: 0; }
+.fluent .modal-card > header { padding: 20px 24px 8px; }
+.fluent .modal-card > header h2 { font-size: 20px; line-height: 28px; font-weight: 600; }
+.fluent .modal-body { padding: 8px 24px 16px; }
+.fluent .modal-card > footer { padding: 8px 24px 24px; }
+.fluent .icon-x { border-radius: 4px; }
+.fluent .icon-x:hover { background: #f5f5f5; color: var(--ink); }
+
+/* 보고서 */
+.fluent .report-toolbar { background: #292929; }
+.fluent .report-hint { color: #d6d6d6; }
+.fluent .rpt-head h1, .fluent .rpt-sec h2, .fluent .rpt-kpi .v { font-weight: 600; }
+
+@media (max-width: 600px) {
+  .fluent .kpi { padding: 12px; }
+  .fluent .kpi .k-value { font-size: 20px; line-height: 28px; }
+  .fluent .main-head h2 { font-size: 20px; line-height: 28px; }
+}

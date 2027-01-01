@@ -97,6 +97,17 @@ export async function getServerSideProps(context) {
       htmlContent = htmlContent.replace('__SERVER_SESSION_TOKENS__', 'null');
     }
 
+    // Fluent 2 디자인 전환 (시험 중): 관리자에게만 스타일 · 전환 버튼을 끼워 넣는다. 실패해도 원래 화면은 그대로 나간다
+    if (isManager) {
+      try {
+        const css = fs.readFileSync(path.join(process.cwd(), 'private', 'theme-fluent.css'), 'utf8');
+        const js = fs.readFileSync(path.join(process.cwd(), 'private', 'theme-fluent.js'), 'utf8');
+        htmlContent = htmlContent.replace('</head>', () => `<style id="fluentTheme" media="not all">\n${css}\n</style>\n<script>\n${js}\n</script>\n</head>`);
+      } catch (e) {
+        console.error('Fluent theme skipped:', e);
+      }
+    }
+
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.write(htmlContent);
     res.end();

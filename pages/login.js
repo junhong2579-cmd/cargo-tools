@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { createClient } from '../lib/supabaseClient';
+import { loginFluentCss, loginFluentScript } from '../lib/loginFluentCss'; // Fluent 2 시험 (고른 브라우저에서만)
 
 export default function LoginPage() {
   const router = useRouter();
@@ -208,6 +209,8 @@ export default function LoginPage() {
     <>
       <Head>
         <title>로그인 - 화물 업무 도구</title>
+        <script dangerouslySetInnerHTML={{ __html: loginFluentScript }} />
+        <style dangerouslySetInnerHTML={{ __html: loginFluentCss }} />
       </Head>
       <div className="auth-overlay">
         {!isPending ? (
