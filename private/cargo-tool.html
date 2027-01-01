@@ -3993,7 +3993,7 @@
       box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
     }
 
-    /* 운임 체크 · 중국 T/S 목록 비교 */
+    /* 운임 체크 · 중국 T/S · THC21 목록 비교 */
     .fc-china-panel { padding: 12px 16px 14px; border-bottom: 1px solid #e2e8f0; }
     .fc-china-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
     .fc-china-title { font-size: 13.5px; font-weight: 700; color: #334155; }
@@ -4002,23 +4002,27 @@
     .fc-china-empty { font-size: 12.5px; color: #64748b; padding: 4px 0; }
     .dark-mode .fc-china-empty { color: #9aa4b2; }
     .fc-china-summary { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 8px; }
+    .fc-china-chip-label { font-size: 12.5px; font-weight: 700; color: #334155; min-width: 48px; align-self: center; }
+    .dark-mode .fc-china-chip-label { color: #e2e8f0; }
     .fc-china-chip { font-size: 12px; font-weight: 600; border-radius: 999px; padding: 3px 10px; background: #f1f5f9; color: #475569; }
     .fc-china-chip.ok { background: #e9f4eb; color: #2e6b3a; }
     .fc-china-chip.bad { background: #fdecec; color: #c62828; }
     .fc-china-chip.wait { background: #fff3c4; color: #92400e; }
     .fc-china-chip.zero { background: transparent; color: #94a3b8; border: 1px solid #e2e8f0; }
-    /* T/S & THC21 한 표: 중국 T/S 비교 줄 색 */
+    /* T/S & THC21 한 표: 중국 목록 비교 칸 색 (왼쪽 T/S · 오른쪽 THC21 따로) */
     #fcViewExtract td.fc-ts-state { text-align: left; font-size: 12.5px; color: #475569; }
     #fcViewExtract td.fc-ts-state.bad { color: #c62828; font-weight: 600; }
-    #fcViewExtract tr.fc-ts-oursOnly td, #fcViewExtract tr.fc-ts-missingTs td { background: #fff5f5; }
-    #fcViewExtract tr.fc-ts-notYet td { background: #fff8db; }
-    #fcViewExtract tr.fc-ts-notYet td.fc-ts-cell { color: #92400e !important; }
+    #fcViewExtract td.fc-cmp-bad { background: #fff5f5; }
+    #fcViewExtract td.fc-cmp-wait { background: #fff8db; }
+    #fcViewExtract .fc-cmp-split { border-left: 2px solid #cbd5e1; }
+    .dark-mode #fcViewExtract .fc-cmp-split { border-left-color: #475569; }
+    #fcViewExtract td.fc-ts-cell.fc-cmp-wait { color: #92400e !important; }
     #fcViewExtract td.fc-ts-state.wait { color: #92400e; font-weight: 600; }
     .dark-mode #fcViewExtract td.fc-ts-state { color: #cbd5e1; }
     .dark-mode #fcViewExtract td.fc-ts-state.bad { color: #ef9a9a; }
-    .dark-mode #fcViewExtract tr.fc-ts-oursOnly td, .dark-mode #fcViewExtract tr.fc-ts-missingTs td { background: #2e1f1f; }
-    .dark-mode #fcViewExtract tr.fc-ts-notYet td { background: #33290f; }
-    .dark-mode #fcViewExtract tr.fc-ts-notYet td.fc-ts-cell, .dark-mode #fcViewExtract td.fc-ts-state.wait { color: #fcd34d !important; }
+    .dark-mode #fcViewExtract td.fc-cmp-bad { background: #2e1f1f; }
+    .dark-mode #fcViewExtract td.fc-cmp-wait { background: #33290f; }
+    .dark-mode #fcViewExtract td.fc-ts-cell.fc-cmp-wait, .dark-mode #fcViewExtract td.fc-ts-state.wait { color: #fcd34d !important; }
     .fc-china-tab-badge { margin-left: 6px; font-size: 11px; font-weight: 700; color: #fff; background: #dc2626; border-radius: 999px; padding: 1px 7px; }
     .fc-china-tab-badge.wait { color: #78350f; background: #fcd34d; }
     .dark-mode .fc-china-panel { border-bottom-color: #333; }
@@ -6294,17 +6298,17 @@
               <span class="edi-badge edi-badge-info" id="fcChinaTsBadge" style="display: none;"></span>
             </div>
 
-            <!-- 비교 대상 전환 탭 (과거 운임 데이터 vs 중국 T/S 목록) -->
+            <!-- 비교 대상 전환 탭 (과거 운임 데이터 vs 중국 T/S · THC21 목록) -->
             <div class="fc-mode-tab-group">
               <button type="button" class="fc-mode-tab active" id="fcPastModeBtn" onclick="switchFcPastMode('past')">
                 ☁️ 과거 운임 데이터
               </button>
               <button type="button" class="fc-mode-tab" id="fcChinaModeBtn" onclick="switchFcPastMode('china')">
-                🚢 중국 T/S 목록
+                🚢 중국 T/S · THC21 목록
               </button>
             </div>
 
-            <!-- 중국 T/S 목록: 이 브라우저에 저장, [초기화]로는 지워지지 않고 ✕ 로만 지움 -->
+            <!-- 중국 T/S · THC21 목록: 이 브라우저에 저장, [초기화]로는 지워지지 않고 ✕ 로만 지움 -->
             <div id="fcChinaTsMode" style="display: none; flex: 1; flex-direction: column;">
               <div class="fc-paste-zone" id="fcChinaTsPaste" tabindex="0"
                    onfocus="this.classList.add('focused')"
@@ -6314,15 +6318,15 @@
                    title="이 영역을 클릭한 후 키보드의 Ctrl + V를 누르세요">
                 <div class="fc-drop-icon">🚢</div>
                 <div class="fc-drop-text" id="fcChinaTsPrompt">여기를 클릭한 후 Ctrl + V 를 누르세요</div>
-                <div class="fc-drop-subtext">중국에서 받은 T/S B/L 끝 4자리 한 열을 붙여넣으면 T/S 추출 결과와 비교합니다 · [초기화]로는 지워지지 않습니다</div>
+                <div class="fc-drop-subtext">중국에서 받은 B/L 끝 4자리 두 열을 그대로 붙여넣으세요 (첫 열 T/S · 둘째 열 THC21 = 45' 할인) · [초기화]로는 지워지지 않습니다</div>
               </div>
               <div id="fcChinaTsInfoBox" style="display: none;" class="fc-file-info">
                 <div style="display: flex; align-items: center; gap: 8px; min-width: 0;">
                   <span style="font-size: 16px;">🚢</span>
-                  <span class="fc-file-name">중국 T/S 목록</span>
+                  <span class="fc-file-name">중국 목록</span>
                   <span id="fcChinaTsInfo" class="fc-file-stats"></span>
                 </div>
-                <button type="button" class="fc-file-remove-btn" onclick="clearFcChinaTs()" title="중국 T/S 목록 지우기">✕</button>
+                <button type="button" class="fc-file-remove-btn" onclick="clearFcChinaTs()" title="중국 T/S · THC21 목록 지우기">✕</button>
               </div>
             </div>
 
@@ -6372,7 +6376,7 @@
                   과거 불일치 (<span id="fcTabCountHistory">0</span>)
                 </button>
                 <button type="button" class="fc-filter-btn" id="fcTabBtnExtract" onclick="filterFreightCheckView('extract', this)">
-                  T/S & THC21 (<span id="fcTabCountExtract">0</span>)<span id="fcTabChinaMismatch" class="fc-china-tab-badge" style="display: none;"></span><span id="fcTabChinaNotYet" class="fc-china-tab-badge wait" style="display: none;"></span>
+                  T/S & THC21 (<span id="fcTabCountExtract">0</span>)<span id="fcTabChinaMismatch" class="fc-china-tab-badge" style="display: none;"></span><span id="fcTabChinaThcMismatch" class="fc-china-tab-badge" style="display: none;"></span><span id="fcTabChinaNotYet" class="fc-china-tab-badge wait" style="display: none;"></span>
                 </button>
                 <button type="button" class="fc-filter-btn" id="fcTabBtnAll" onclick="filterFreightCheckView('all', this)">
                   전체 B/L (<span id="fcTabCountAll">0</span>)
@@ -6471,10 +6475,10 @@
                 </div>
                 <button type="button" id="fcExtractCopyBtn" class="edi-btn edi-btn-secondary" style="padding: 6px 14px !important; font-size: 13px !important;" onclick="copyFcCombinedExtract()">📋 복사</button>
               </div>
-              <!-- 중국 T/S 목록 비교 결과 (목록은 위 '2. 비교 대상 운임 데이터 → 중국 T/S 목록' 에서 붙여넣음) -->
+              <!-- 중국 T/S · THC21 목록 비교 결과 (목록은 위 '2. 비교 대상 운임 데이터 → 중국 T/S · THC21 목록' 에서 붙여넣음) -->
               <div id="fcChinaTsPanel" class="fc-china-panel">
                 <div class="fc-china-head">
-                  <span class="fc-china-title">중국 T/S 목록 비교</span>
+                  <span class="fc-china-title">중국 T/S · THC21 목록 비교</span>
                   <span id="fcChinaTsResultInfo" class="fc-china-info"></span>
                 </div>
                 <div id="fcChinaTsResult"></div>
@@ -6483,15 +6487,17 @@
                 <thead>
                   <tr>
                     <th style="width: 60px; text-align: center;">No</th>
-                    <th style="width: 20%; text-align: center; font-weight: 700; font-size: 13.5px;">T/S 건 (<span id="fcExtractTsCountHeader">0</span>)</th>
-                    <th style="width: 20%; text-align: center; font-weight: 700; font-size: 13.5px;">중국 T/S (<span id="fcExtractChinaCountHeader">-</span>)</th>
-                    <th style="width: 30%; text-align: center; font-weight: 700; font-size: 13.5px;">결과</th>
-                    <th style="width: 20%; text-align: center; font-weight: 700; font-size: 13.5px;">THC21 (<span id="fcExtractThcCountHeader">0</span>)</th>
+                    <th style="width: 13%; text-align: center; font-weight: 700; font-size: 13.5px;">T/S 건 (<span id="fcExtractTsCountHeader">0</span>)</th>
+                    <th style="width: 13%; text-align: center; font-weight: 700; font-size: 13.5px;">중국 T/S (<span id="fcExtractChinaCountHeader">-</span>)</th>
+                    <th style="width: 21%; text-align: center; font-weight: 700; font-size: 13.5px;">T/S 결과</th>
+                    <th class="fc-cmp-split" style="width: 13%; text-align: center; font-weight: 700; font-size: 13.5px;">THC21 (<span id="fcExtractThcCountHeader">0</span>)</th>
+                    <th style="width: 13%; text-align: center; font-weight: 700; font-size: 13.5px;">중국 THC21 (<span id="fcExtractChinaThcCountHeader">-</span>)</th>
+                    <th style="width: 21%; text-align: center; font-weight: 700; font-size: 13.5px;">THC21 결과</th>
                   </tr>
                 </thead>
                 <tbody id="fcExtractTableBody">
                   <tr>
-                    <td colspan="5" class="edi-empty-state">
+                    <td colspan="7" class="edi-empty-state">
                       <span class="edi-empty-icon">📊</span>
                       추출된 T/S 및 THC21 데이터가 여기에 표시됩니다.
                     </td>
@@ -7779,11 +7785,19 @@
   // 45피트 THC 할인가: 일부 계약 화주만 적용되던 금액 (정상가는 위 요율표의 345,000원)
   // 기본 운임표 할인 행 · 운임 필터 강조 · 운임 체크 THC21 추출 · 과거 비교 보정에 씁니다.
   const FREIGHT_THC45_DISCOUNT = 210000;
-  // 할인 종료일(입항일 기준): 이날부터 모든 화주에게 45' 정상가를 적용합니다.
-  // 운임 체크는 이날 이후 건만 45' THC 를 검사하고, 이전 할인 건과 비교할 때 차액(정상가 − 할인가)을 보정합니다.
+  // 45' 할인 기록 (입항일 기준)
+  //   ~ 2026-10-01           일부 계약 화주 할인 (210,000원)
+  //   2026-10-02 ~ 12-31     할인 종료: 모든 화주 정상가 (할인가면 자체 오류)
+  //   2027-01-01 ~           일부 화주 할인 재개: 정상가 · 할인가 모두 자체 오류 아님. 할인 대상이 맞는지는 중국 THC21 목록과 비교
+  // 운임 체크는 종료일 이후 건만 45' THC 를 검사하고, 기간이 다른 과거 건과 비교할 때 차액(정상가 − 할인가)을 보정합니다.
   const FREIGHT_THC45_DISCOUNT_END = "2026-10-02";
   const FREIGHT_THC45_DISCOUNT_END_TS = (function () {
     const [y, m, d] = FREIGHT_THC45_DISCOUNT_END.split("-").map(Number);
+    return new Date(y, m - 1, d).getTime();
+  })();
+  const FREIGHT_THC45_DISCOUNT_RESTART = "2027-01-01";
+  const FREIGHT_THC45_DISCOUNT_RESTART_TS = (function () {
+    const [y, m, d] = FREIGHT_THC45_DISCOUNT_RESTART.split("-").map(Number);
     return new Date(y, m - 1, d).getTime();
   })();
 
@@ -14593,11 +14607,11 @@ FAX : 032-770-8925` }
     }
 
     const pad = n => String(n).padStart(2, '0');
-    // 같은 운임은 서버에서 한 건만 보냄. 요율이 바뀐 날(요율 변경일 · 45' 할인 종료일 · FRT 변경일)을 경계로 나눠 합쳐야 입항일 요율 보정 결과가 같음
+    // 같은 운임은 서버에서 한 건만 보냄. 요율이 바뀐 날(요율 변경일 · 45' 할인 종료일 · 재개일 · FRT 변경일)을 경계로 나눠 합쳐야 입항일 요율 보정 결과가 같음
     const since = await supabaseClient.rpc('get_past_freight_since', {
       p_consignees: consignees,
       p_from: `${FC_BASELINE_FROM.year}-${pad(FC_BASELINE_FROM.month)}-${pad(FC_BASELINE_FROM.day)}`,
-      p_breaks: [...FREIGHT_RATE_CHANGES.map(c => c.from), FREIGHT_THC45_DISCOUNT_END, ...FRT_CHANGES.map(c => c.from)]
+      p_breaks: [...FREIGHT_RATE_CHANGES.map(c => c.from), FREIGHT_THC45_DISCOUNT_END, FREIGHT_THC45_DISCOUNT_RESTART, ...FRT_CHANGES.map(c => c.from)]
     });
     if (!since.error && since.data && Array.isArray(since.data.rows)) {
       return {
@@ -14761,6 +14775,8 @@ FAX : 032-770-8925` }
       const rates = freightRatesOn(rowIoTs);
       // 45' THC 검사는 할인 종료일(10/2) 이후 건만 합니다. 날짜를 모르면 최신 건으로 보고 검사합니다.
       const isThc45Normal = !rowIoTs || rowIoTs >= FREIGHT_THC45_DISCOUNT_END_TS;
+      // 할인 재개일(2027-01-01)부터는 할인가도 정상. 할인 대상이 맞는지는 중국 THC21 목록 비교에서 봅니다.
+      const isThc45DiscountOk = !rowIoTs || rowIoTs >= FREIGHT_THC45_DISCOUNT_RESTART_TS;
       const bt = fcNormalizeVal(row['B/T (B/L Type)'] || row['B/T']);
       let msn = fcNormalizeVal(row['MSN']);
       const blNo = fcNormalizeVal(row['B/L NO']);
@@ -14908,9 +14924,10 @@ FAX : 032-770-8925` }
           const discountedThc = fcQtyTimesRate(totalQty20, totalQty40, totalQty45, [thcRates[0], thcRates[1], FREIGHT_THC45_DISCOUNT]);
           const thc45Label = `${fcFormatNum(thcRates[2])}원`;
 
-          if (Math.abs(actualThcSum - expectedThc) > 0.01) {
-            let errorMsg = `45' THC가 ${thc45Label}이 아님 (예상: ${fcFormatNum(expectedThc)}, 현재: ${fcFormatNum(actualThcSum)})`;
-            if (Math.abs(actualThcSum - discountedThc) <= 0.01) {
+          const isDiscounted = Math.abs(actualThcSum - discountedThc) <= 0.01;
+          if (Math.abs(actualThcSum - expectedThc) > 0.01 && !(isThc45DiscountOk && isDiscounted)) {
+            let errorMsg = `45' THC가 ${thc45Label}${isThc45DiscountOk ? `(할인가 ${fcFormatNum(FREIGHT_THC45_DISCOUNT)}원)` : ''}이 아님 (예상: ${fcFormatNum(expectedThc)}, 현재: ${fcFormatNum(actualThcSum)})`;
+            if (isDiscounted) {
               errorMsg = `45' THC가 ${thc45Label}이 아님 (과거 할인가 ${fcFormatNum(FREIGHT_THC45_DISCOUNT)}원 적용됨, 예상: ${fcFormatNum(expectedThc)}, 현재: ${fcFormatNum(actualThcSum)})`;
             }
             errors.push({
@@ -15215,6 +15232,7 @@ FAX : 032-770-8925` }
             //  ① 요율 변경: 과거 건 입항일 요율 → 이번 건 입항일 요율 차이
             //  ② 45' 할인 종료: 과거 건이 종료일(10/2) 이전, 이번 건이 이후면 45' 1대당 (정상가 − 할인가) = 135,000원
             //     (과거에 할인가였던 화주는 ①+② 금액, 정상가였던 화주는 ① 금액과 맞게 됩니다)
+            //  ③ 45' 할인 재개: 과거 건이 재개일(2027-01-01) 이전 정상가, 이번 건이 이후 할인가면 135,000원을 뺀 금액도 일치
             if (colName === 'THC') {
               const pQtys = ["20'", "40'", "45'"].map(c => fcNormalizeVal(pRow[c], true));
               const cQtys = ["20'", "40'", "45'"].map(c => fcNormalizeVal(row[c], true));
@@ -15231,7 +15249,11 @@ FAX : 032-770-8925` }
                 const curAfterEnd = !rowIoTs || rowIoTs >= FREIGHT_THC45_DISCOUNT_END_TS;
                 const discountDiff = (pastBeforeEnd && curAfterEnd) ? pQtys[2] * (curThc[2] - FREIGHT_THC45_DISCOUNT) : 0;
 
-                const match = [rateDiff, rateDiff + discountDiff]
+                const pastBeforeRestart = !(pastTs > 0) || pastTs < FREIGHT_THC45_DISCOUNT_RESTART_TS;
+                const curAfterRestart = !rowIoTs || rowIoTs >= FREIGHT_THC45_DISCOUNT_RESTART_TS;
+                const restartDiff = (pastBeforeRestart && curAfterRestart) ? -pQtys[2] * (curThc[2] - FREIGHT_THC45_DISCOUNT) : 0;
+
+                const match = [rateDiff, rateDiff + discountDiff, rateDiff + restartDiff]
                   .find(diff => diff !== 0 && Math.abs(cVal - (pValOriginal + diff)) <= 0.01);
                 if (match !== undefined) {
                   pVal = pValOriginal + match;
@@ -15348,6 +15370,15 @@ FAX : 032-770-8925` }
   // ==========================================================================
   //  6. TS 및 THC21 추출 로직 (파이썬 extract_ts_and_thc 이식)
   // ==========================================================================
+  // THC21 건: 45' 열이 0이 아니고, THC가 45' 할인가(210,000)의 배수(단, 0이 아님). 추출 · 중국 목록 비교 공용
+  function fcIsThc21Row(row) {
+    const val45 = fcNormalizeVal(row["45'"], true);
+    const valThc = fcNormalizeVal(row['THC'], true);
+    if (val45 === 0 || valThc === 0) return false;
+    const unit = FREIGHT_THC45_DISCOUNT;
+    return Math.abs(valThc % unit) < 1e-4 || Math.abs((valThc % unit) - unit) < 1e-4;
+  }
+
   function fcExtractTsAndThc(df) {
     const listA = [];
     const listB = [];
@@ -15363,16 +15394,8 @@ FAX : 032-770-8925` }
         listA.push(blRight4);
       }
 
-      // 조건 2: 45' 열이 0이 아니고, THC가 45' 할인가(210,000)의 배수(단, 0이 아님)
-      const val45 = fcNormalizeVal(row["45'"], true);
-      const valThc = fcNormalizeVal(row['THC'], true);
-
-      if (val45 !== 0 && valThc !== 0) {
-        const unit = FREIGHT_THC45_DISCOUNT;
-        if (Math.abs(valThc % unit) < 1e-4 || Math.abs((valThc % unit) - unit) < 1e-4) {
-          listB.push(blRight4);
-        }
-      }
+      // 조건 2: THC21 (45' 할인)
+      if (fcIsThc21Row(row)) listB.push(blRight4);
     });
 
     return { listA, listB };
@@ -15499,13 +15522,13 @@ FAX : 032-770-8925` }
         };
       });
 
-      // 처음 보여 줄 탭: 문제가 있는 탭을 왼쪽부터 (자체 오류 → 과거 불일치 → T/S 중국 목록 불일치 · 아직 미입력), 없으면 전체 B/L
-      const chinaCmp = fcCompareChinaTs();
+      // 처음 보여 줄 탭: 문제가 있는 탭을 왼쪽부터 (자체 오류 → 과거 불일치 → 중국 T/S · THC21 목록 불일치 · 아직 미입력), 없으면 전체 B/L
+      const chinaCmp = fcCompareChina();
       if (g_fcInternalErrors.length > 0) {
         g_fcCurrentFilter = 'internal';
       } else if (g_fcDiscrepancies.length > 0) {
         g_fcCurrentFilter = 'history';
-      } else if (chinaCmp && (chinaCmp.counts.mismatch > 0 || chinaCmp.counts.notYet > 0)) {
+      } else if (chinaCmp && (chinaCmp.tsMismatch > 0 || chinaCmp.thcMismatch > 0 || chinaCmp.notYet > 0)) {
         g_fcCurrentFilter = 'extract';
       } else {
         g_fcCurrentFilter = 'all';
@@ -15571,21 +15594,19 @@ FAX : 032-770-8925` }
     updateFcChinaTabBadge();
   }
 
-  // 결과 탭에 중국 T/S 목록과 불일치 건수 (목록이 있고 불일치가 있을 때만)
+  // 결과 탭에 중국 목록과 불일치 건수 (목록이 있고 불일치가 있을 때만)
+  // 아직 미입력(중국 목록에만 있고 붙여넣은 데이터에 B/L 없음)도 중요한 정보라 따로 표시 (두 목록에 다 있는 B/L 은 한 번만 셈)
   function updateFcChinaTabBadge() {
-    const tChina = document.getElementById('fcTabChinaMismatch');
-    if (!tChina) return;
-    const cmp = g_fcTargetData ? fcCompareChinaTs() : null;
-    const n = cmp ? cmp.counts.mismatch : 0;
-    tChina.style.display = n > 0 ? '' : 'none';
-    tChina.textContent = n > 0 ? `T/S 불일치 ${n}` : '';
-    // 아직 미입력(중국 목록에만 있고 붙여넣은 데이터에 B/L 없음)도 중요한 정보라 따로 표시
-    const tNotYet = document.getElementById('fcTabChinaNotYet');
-    const w = cmp ? cmp.counts.notYet : 0;
-    if (tNotYet) {
-      tNotYet.style.display = w > 0 ? '' : 'none';
-      tNotYet.textContent = w > 0 ? `미입력 ${w}` : '';
-    }
+    const cmp = g_fcTargetData ? fcCompareChina() : null;
+    const show = (id, label, n) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.style.display = n > 0 ? '' : 'none';
+      el.textContent = n > 0 ? `${label} ${n}` : '';
+    };
+    show('fcTabChinaMismatch', 'T/S 불일치', cmp ? cmp.tsMismatch : 0);
+    show('fcTabChinaThcMismatch', 'THC21 불일치', cmp ? cmp.thcMismatch : 0);
+    show('fcTabChinaNotYet', '미입력', cmp ? cmp.notYet : 0);
   }
 
   // 9. 결과 서브 탭 뷰 전환
@@ -15846,16 +15867,18 @@ FAX : 032-770-8925` }
 
       if (!tbody) return;
 
-      // T/S · 중국 T/S · 결과 · THC21 한 표
-      const { cmp, rows: tsRows } = fcExtractTsRows();
+      // 왼쪽 T/S · 중국 T/S · 결과 | 오른쪽 THC21 · 중국 THC21 · 결과 (두 쪽은 서로 다른 목록이라 같은 줄이어도 관계없음)
+      const { cmp, tsRows, thcRows } = fcExtractRows();
       const chinaHeader = document.getElementById('fcExtractChinaCountHeader');
       if (chinaHeader) chinaHeader.textContent = cmp ? `${cmp.saved.keys.length}건` : '-';
-      const maxLen = Math.max(tsRows.length, g_fcExtractThcList.length);
+      const chinaThcHeader = document.getElementById('fcExtractChinaThcCountHeader');
+      if (chinaThcHeader) chinaThcHeader.textContent = cmp && cmp.thc ? `${cmp.saved.thcKeys.length}건` : '-';
+      const maxLen = Math.max(tsRows.length, thcRows.length);
 
       if (maxLen === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="5" class="edi-empty-state">
+            <td colspan="7" class="edi-empty-state">
               <span class="edi-empty-icon">🎉</span>
               추출된 T/S 및 THC21 데이터가 없습니다.
             </td>
@@ -15864,18 +15887,21 @@ FAX : 032-770-8925` }
         return;
       }
 
+      const sideCells = (r, color, split) => {
+        const kind = r.state === 'notYet' ? 'wait' : r.state && r.state !== 'match' ? 'bad' : '';
+        const bg = kind ? ` fc-cmp-${kind}` : '';
+        const num = `text-align: center; font-family: monospace; font-weight: 700; color: ${color}; font-size: 14px;`;
+        return `
+            <td class="fc-ts-cell${bg}${split ? ' fc-cmp-split' : ''}" style="${num}">${r.ours || '-'}</td>
+            <td class="fc-ts-cell${bg}" style="${num}">${r.china || '-'}</td>
+            <td class="fc-ts-state${bg}${kind ? ' ' + kind : ''}">${r.label || ''}</td>`;
+      };
+      const blank = { ours: '', china: '', state: '', label: '' };
       let html = '';
       for (let i = 0; i < maxLen; i++) {
-        const r = tsRows[i] || { ts: '', china: '', state: '', label: '' };
-        const thcVal = g_fcExtractThcList[i] !== undefined ? g_fcExtractThcList[i] : '';
-        const bad = r.state === 'oursOnly' || r.state === 'missingTs';
         html += `
-          <tr class="${r.state ? 'fc-ts-' + r.state : ''}">
-            <td style="text-align: center; color: #94a3b8;">${i + 1}</td>
-            <td class="fc-ts-cell" style="text-align: center; font-family: monospace; font-weight: 700; color: #1e40af; font-size: 14px;">${r.ts || '-'}</td>
-            <td class="fc-ts-cell" style="text-align: center; font-family: monospace; font-weight: 700; color: #1e40af; font-size: 14px;">${r.china || '-'}</td>
-            <td class="fc-ts-state${bad ? ' bad' : r.state === 'notYet' ? ' wait' : ''}">${r.label || ''}</td>
-            <td style="text-align: center; font-family: monospace; font-weight: 700; color: #065f46; font-size: 14px;">${thcVal || '-'}</td>
+          <tr>
+            <td style="text-align: center; color: #94a3b8;">${i + 1}</td>${sideCells(tsRows[i] || blank, '#1e40af', false)}${sideCells(thcRows[i] || blank, '#065f46', true)}
           </tr>
         `;
       }
@@ -15951,11 +15977,13 @@ FAX : 032-770-8925` }
     }
   }
 
-  // ⭐ 중국 T/S 목록 비교 (2026-12-06 사용자 확정)
-  // - 중국에서 받은 T/S B/L 끝 4자리 한 열을 붙여넣으면, 붙여넣은 운임 데이터의 T/S 건(T/S = 1)과 비교
-  // - 목록은 이 브라우저 localStorage 'fcChinaTsList' 에 저장. [전체 초기화]로는 지워지지 않고 [지우기]로만 지움
+  // ⭐ 중국 T/S · THC21 목록 비교 (T/S 2026-12-06 · THC21 2027-01-01 사용자 확정)
+  // - 중국에서 받은 B/L 끝 4자리 두 열을 붙여넣음: 첫 열 = T/S, 둘째 열 = THC21(45' 할인 대상)
+  //   T/S 는 붙여넣은 운임 데이터의 T/S = 1 건과, THC21 은 지금까지의 THC21 추출 건(fcIsThc21Row)과 비교
+  // - 한 열만 붙여넣으면 T/S 만 비교 (THC21 은 추출만). 두 열인데 둘째 열이 비었으면 '중국 THC21 0건' 으로 비교
+  // - 목록은 이 브라우저 localStorage 'fcChinaTsList' { keys, thcKeys | null, savedAt }. [초기화]로는 지워지지 않고 ✕ 로만 지움
   // - 비교 기준 = B/L 끝 숫자 4자리 (파트 B/L 1072A · 1072B 는 1072 로 봄)
-  // - 중국에만 있는 번호: 붙여넣은 데이터에 그 B/L 이 있으면 'T/S 표시 누락?'(불일치), 없으면 '아직 미입력'(불일치로 세지 않음)
+  // - 중국에만 있는 번호: 붙여넣은 데이터에 그 B/L 이 있으면 표시 · 할인 누락?(불일치), 없으면 '아직 미입력'(불일치로 세지 않음)
   const FC_CHINA_TS_KEY = 'fcChinaTsList';
 
   function fcTsKey(v) {
@@ -15970,44 +15998,61 @@ FAX : 032-770-8925` }
     } catch (e) { return null; }
   }
 
-  // 붙여넣은 글 → 4자리 번호 목록 (빈 칸 · 머리글 같은 글자 · 중복은 뺌)
+  // 붙여넣은 글 → { keys: T/S, thcKeys: THC21(한 열이면 null), dup, bad: 읽지 못한 칸, tooWide }
+  // 엑셀 복사 = 칸 사이 탭. 첫 열이 빈 줄('\t1010')도 둘째 열로 읽어야 하므로 줄 앞 공백을 지우지 않음
   function parseFcChinaTs(text) {
-    const keys = [];
+    const lines = String(text || '').split(/\r\n|\r|\n/).filter(l => l.trim()).map(l => l.split('\t'));
+    const cols = [[], []], bad = [];
     let dup = 0;
-    String(text || '').split(/[\r\n\t,;]+/).forEach(tok => {
-      const t = tok.trim();
-      if (!t || !/\d/.test(t)) return;
-      const k = fcTsKey(t);
-      if (!k) return;
-      if (keys.includes(k)) dup++; else keys.push(k);
-    });
-    return { keys, dup };
+    lines.forEach((cells, row) => cells.slice(0, 2).forEach((cell, c) => {
+      cell.split(/[,;]+/).forEach(tok => {
+        const t = tok.replace(/\s+/g, '').toUpperCase();
+        if (!t) return;
+        // 끝 4자리(파트 영문 가능) 또는 전체 B/L 번호만. 'THC21' 같은 머리글을 번호로 읽지 않게 함
+        if (!/^(\d+|.*\dE\d{4})[A-Z]?$/.test(t)) { if (row > 0) bad.push(t); return; }
+        const k = fcTsKey(t);
+        if (cols[c].includes(k)) dup++; else cols[c].push(k);
+      });
+    }));
+    return {
+      keys: cols[0], thcKeys: lines.some(l => l.length > 1) ? cols[1] : null, dup, bad,
+      tooWide: lines.some(l => l.slice(2).some(v => v.trim()))
+    };
   }
+
+  // 'T/S 8건 · THC21 7건' (THC21 목록이 없으면 T/S 만)
+  const fcChinaCountText = d => `T/S ${d.keys.length}건${d.thcKeys ? ` · THC21 ${d.thcKeys.length}건` : ''}`;
 
   function handleFcChinaTsPaste(e) {
     e.preventDefault();
     e.stopPropagation();
     const text = (e.clipboardData || window.clipboardData)?.getData('text') || '';
-    const { keys, dup } = parseFcChinaTs(text);
-    if (!keys.length) {
-      alert('붙여넣은 내용에서 B/L 번호(끝 4자리)를 찾지 못했습니다. 엑셀에서 번호가 든 열을 복사해 주세요.');
+    const { keys, thcKeys, dup, bad, tooWide } = parseFcChinaTs(text);
+    if (tooWide) {
+      alert('열이 세 개 이상입니다. 엑셀에서 T/S · THC21 두 열만 복사해 주세요. (첫 열 T/S, 둘째 열 THC21)');
       return;
     }
+    if (!keys.length && !(thcKeys && thcKeys.length)) {
+      alert('붙여넣은 내용에서 B/L 번호(끝 4자리)를 찾지 못했습니다. 엑셀에서 T/S · THC21 두 열을 복사해 주세요.');
+      return;
+    }
+    const next = { keys, thcKeys, savedAt: new Date().toISOString() };
     const prev = loadFcChinaTs();
-    if (prev && prev.keys.length && !confirm(`저장된 중국 T/S 목록 ${prev.keys.length}건을 새 목록 ${keys.length}건으로 바꿀까요?`)) return;
+    if (prev && !confirm(`저장된 중국 목록(${fcChinaCountText(prev)})을 새 목록(${fcChinaCountText(next)})으로 바꿀까요?${prev.thcKeys && !thcKeys ? '\n한 열만 복사되어 THC21 목록은 없어집니다.' : ''}`)) return;
     try {
-      localStorage.setItem(FC_CHINA_TS_KEY, JSON.stringify({ keys, savedAt: new Date().toISOString() }));
+      localStorage.setItem(FC_CHINA_TS_KEY, JSON.stringify(next));
     } catch (err) {
-      alert('중국 T/S 목록을 저장하지 못했습니다. 브라우저 저장 공간을 확인해 주세요.');
+      alert('중국 목록을 저장하지 못했습니다. 브라우저 저장 공간을 확인해 주세요.');
       return;
     }
-    if (dup) console.info(`[중국 T/S] 같은 번호 ${dup}건은 한 번만 넣었습니다.`);
+    if (dup) console.info(`[중국 목록] 같은 번호 ${dup}건은 한 번만 넣었습니다.`);
     refreshFcChinaTsView();
     updateFcChinaTabBadge();
     document.getElementById('fcChinaTsPaste')?.blur();
+    if (bad.length) alert(`B/L 번호로 읽지 못한 칸 ${bad.length}개는 뺐습니다: ${bad.slice(0, 5).join(', ')}${bad.length > 5 ? ' …' : ''}`);
   }
 
-  // 2. 비교 대상 카드: [과거 운임 데이터 | 중국 T/S 목록] 전환
+  // 2. 비교 대상 카드: [과거 운임 데이터 | 중국 T/S · THC21 목록] 전환
   function switchFcPastMode(mode) {
     const china = mode === 'china';
     document.getElementById('fcPastModeBtn')?.classList.toggle('active', !china);
@@ -16018,7 +16063,7 @@ FAX : 032-770-8925` }
     if (china) document.getElementById('fcChinaTsPaste')?.focus();
   }
 
-  // 2번 카드의 중국 T/S 목록 상태 (붙여넣는 칸 · 저장 정보 · 카드 제목 배지)
+  // 2번 카드의 중국 목록 상태 (붙여넣는 칸 · 저장 정보 · 카드 제목 배지)
   function renderFcChinaTsInput() {
     const saved = loadFcChinaTs();
     const prompt = document.getElementById('fcChinaTsPrompt');
@@ -16038,11 +16083,11 @@ FAX : 032-770-8925` }
     const today = new Date(); today.setHours(0, 0, 0, 0);
     const day0 = new Date(at); day0.setHours(0, 0, 0, 0);
     const daysAgo = Math.round((today - day0) / 86400000);
-    if (prompt) prompt.textContent = `✅ ${saved.keys.length}건 저장됨 · 새 목록을 붙여넣으면 바꿉니다`;
-    if (info) info.innerHTML = `${saved.keys.length}건 · ${at.getMonth() + 1}/${at.getDate()} ${pad(at.getHours())}:${pad(at.getMinutes())} 저장`
+    if (prompt) prompt.textContent = `✅ ${fcChinaCountText(saved)} 저장됨 · 새 목록을 붙여넣으면 바꿉니다`;
+    if (info) info.innerHTML = `${fcChinaCountText(saved)} · ${at.getMonth() + 1}/${at.getDate()} ${pad(at.getHours())}:${pad(at.getMinutes())} 저장`
       + (daysAgo > 0 ? ` <span class="fc-china-old">${daysAgo}일 전</span>` : '');
     if (infoBox) infoBox.style.display = 'flex';
-    if (badge) { badge.textContent = `중국 T/S ${saved.keys.length}건`; badge.style.display = 'inline-flex'; }
+    if (badge) { badge.textContent = `중국 ${fcChinaCountText(saved)}`; badge.style.display = 'inline-flex'; }
     zone?.classList.add('has-file');
   }
   try { renderFcChinaTsInput(); } catch (e) { } // 페이지를 열 때 저장된 목록 표시
@@ -16050,40 +16095,48 @@ FAX : 032-770-8925` }
   function clearFcChinaTs() {
     const saved = loadFcChinaTs();
     if (!saved) return;
-    if (!confirm(`중국 T/S 목록 ${saved.keys.length}건을 지울까요?\n지우면 다시 붙여넣어야 합니다.`)) return;
+    if (!confirm(`중국 목록(${fcChinaCountText(saved)})을 지울까요?\n지우면 다시 붙여넣어야 합니다.`)) return;
     try { localStorage.removeItem(FC_CHINA_TS_KEY); } catch (e) { }
     refreshFcChinaTsView();
     updateFcChinaTabBadge();
   }
 
-  // 비교 → { rows: [{ key, ours: ['1072A', ...], china, state }], counts }
-  function fcCompareChinaTs() {
-    const saved = loadFcChinaTs();
-    if (!saved) return null;
-    const ours = new Map();  // T/S = 1 인 B/L: 4자리 → 끝부분(1072B 등)
+  // 한 목록 비교 → { rows: [{ key, ours: ['1072A', ...], china, state }], counts }. isOurs = 운임 데이터의 그 줄이 대상인지
+  function fcCompareChinaList(chinaKeys, isOurs) {
+    const ours = new Map();  // 대상 B/L: 4자리 → 끝부분(1072B 등)
     const allBl = new Set(); // 붙여넣은 데이터의 모든 B/L 4자리
     (g_fcTargetData || []).forEach(row => {
       const bl = fcNormalizeVal(row['B/L NO']);
       const k = fcTsKey(bl);
       if (!k) return;
       allBl.add(k);
-      if (fcNormalizeVal(row['T/S']) === '1') {
+      if (isOurs(row)) {
         const tail = (bl.match(/\d{4}[A-Z]?$/) || [k])[0];
         if (!ours.has(k)) ours.set(k, []);
         if (!ours.get(k).includes(tail)) ours.get(k).push(tail);
       }
     });
-    const china = new Set(saved.keys);
+    const china = new Set(chinaKeys);
     const keys = [...new Set([...ours.keys(), ...china])].sort();
-    const counts = { match: 0, oursOnly: 0, missingTs: 0, notYet: 0 };
+    const counts = { match: 0, oursOnly: 0, missing: 0, notYet: 0 };
     const rows = keys.map(key => {
       const inOurs = ours.has(key), inChina = china.has(key);
-      const state = inOurs && inChina ? 'match' : inOurs ? 'oursOnly' : allBl.has(key) ? 'missingTs' : 'notYet';
+      const state = inOurs && inChina ? 'match' : inOurs ? 'oursOnly' : allBl.has(key) ? 'missing' : 'notYet';
       counts[state]++;
       return { key, ours: ours.get(key) || [], china: inChina, state };
     });
-    counts.mismatch = counts.oursOnly + counts.missingTs;
-    return { rows, counts, saved };
+    counts.mismatch = counts.oursOnly + counts.missing;
+    return { rows, counts };
+  }
+
+  // 저장된 중국 목록과 비교 → { ts, thc(THC21 목록이 없으면 null), tsMismatch, thcMismatch, notYet, saved }, 목록이 없으면 null
+  function fcCompareChina() {
+    const saved = loadFcChinaTs();
+    if (!saved) return null;
+    const ts = fcCompareChinaList(saved.keys, row => fcNormalizeVal(row['T/S']) === '1');
+    const thc = Array.isArray(saved.thcKeys) ? fcCompareChinaList(saved.thcKeys, fcIsThc21Row) : null;
+    const notYet = new Set([...ts.rows, ...(thc ? thc.rows : [])].filter(r => r.state === 'notYet').map(r => r.key)).size;
+    return { ts, thc, tsMismatch: ts.counts.mismatch, thcMismatch: thc ? thc.counts.mismatch : 0, notYet, saved };
   }
 
   // 결과 화면(T/S & THC21)의 비교 결과 + 2번 카드 상태를 함께 다시 그림
@@ -16092,22 +16145,25 @@ FAX : 032-770-8925` }
     const info = document.getElementById('fcChinaTsResultInfo');
     const resultEl = document.getElementById('fcChinaTsResult');
     if (!info || !resultEl) return;
-    const cmp = fcCompareChinaTs();
+    const cmp = fcCompareChina();
     if (!cmp) {
       info.textContent = '';
-      resultEl.innerHTML = `<div class="fc-china-empty">위 <b>2. 비교 대상 운임 데이터 → 🚢 중국 T/S 목록</b>에 중국에서 받은 T/S 목록을 붙여넣으면 여기서 비교합니다.</div>`;
+      resultEl.innerHTML = `<div class="fc-china-empty">위 <b>2. 비교 대상 운임 데이터 → 🚢 중국 T/S · THC21 목록</b>에 중국에서 받은 두 열을 붙여넣으면 여기서 비교합니다.</div>`;
       return;
     }
-    info.textContent = `중국 목록 ${cmp.saved.keys.length}건`;
+    info.textContent = `중국 목록 ${fcChinaCountText(cmp.saved)}`;
 
-    const c = cmp.counts;
-    const summary = `<div class="fc-china-summary">
+    const chips = (name, c, missingLabel) => `<div class="fc-china-summary">
+      <span class="fc-china-chip-label">${name}</span>
       <span class="fc-china-chip ok">일치 ${c.match}</span>
       <span class="fc-china-chip ${c.oursOnly ? 'bad' : 'zero'}">화물시스템에만 ${c.oursOnly}</span>
-      <span class="fc-china-chip ${c.missingTs ? 'bad' : 'zero'}">T/S 표시 누락? ${c.missingTs}</span>
+      <span class="fc-china-chip ${c.missing ? 'bad' : 'zero'}">${missingLabel} ${c.missing}</span>
       <span class="fc-china-chip ${c.notYet ? 'wait' : 'zero'}">아직 미입력 ${c.notYet}</span>
     </div>`;
-    resultEl.innerHTML = summary; // 비교 내용은 아래 T/S · 중국 T/S · 결과 · THC21 한 표에 나옴
+    // 비교 내용은 아래 한 표에 나옴
+    resultEl.innerHTML = chips('T/S', cmp.ts.counts, 'T/S 표시 누락?')
+      + (cmp.thc ? chips('THC21', cmp.thc.counts, '할인 누락?')
+        : '<div class="fc-china-empty">THC21 목록이 없어 T/S 만 비교했습니다. 두 열(T/S · THC21)을 함께 붙여넣으면 THC21 도 비교합니다.</div>');
   }
 
   // 중국 목록이 바뀌면: T/S & THC21 화면을 보고 있으면 표까지, 아니면 요약 · 카드만 다시 그림
@@ -16116,23 +16172,27 @@ FAX : 032-770-8925` }
     else renderFcChinaTs();
   }
 
-  // T/S & THC21 한 표의 줄 목록: [{ ts, china, state, label }] (THC21 은 그 옆 열에 순서대로 붙임)
-  // - 중국 목록이 없으면 예전처럼 T/S 추출 순서 그대로 (중국 T/S · 결과는 '-')
+  // T/S & THC21 한 표의 줄 목록: tsRows(왼쪽) · thcRows(오른쪽) = [{ ours, china, state, label }]
+  // - 중국 목록이 없으면 예전처럼 추출 순서 그대로 (중국 · 결과는 빈칸)
   // - 있으면 비교 결과 줄: 불일치 → 아직 미입력 → 일치 순
   const FC_CHINA_LABEL = {
     match: '일치',
     oursOnly: '중국 목록에 없음',
-    missingTs: 'T/S 표시 누락? (B/L 은 있는데 T/S ≠ 1)',
     notYet: '아직 미입력 (붙여넣은 데이터에 B/L 없음)'
   };
-  function fcExtractTsRows() {
-    const cmp = fcCompareChinaTs();
-    if (!cmp) return { cmp: null, rows: g_fcExtractTsList.map(ts => ({ ts, china: '', state: '', label: '' })) };
-    const order = { oursOnly: 0, missingTs: 1, notYet: 2, match: 3 };
-    const rows = [...cmp.rows]
-      .sort((a, b) => order[a.state] - order[b.state] || a.key.localeCompare(b.key))
-      .map(r => ({ ts: r.ours.join(', '), china: r.china ? r.key : '', state: r.state, label: FC_CHINA_LABEL[r.state] }));
-    return { cmp, rows };
+  function fcExtractRows() {
+    const cmp = fcCompareChina();
+    const order = { oursOnly: 0, missing: 1, notYet: 2, match: 3 };
+    const side = (res, list, missingLabel) => !res
+      ? list.map(v => ({ ours: v, china: '', state: '', label: '' }))
+      : [...res.rows]
+        .sort((a, b) => order[a.state] - order[b.state] || a.key.localeCompare(b.key))
+        .map(r => ({ ours: r.ours.join(', '), china: r.china ? r.key : '', state: r.state, label: r.state === 'missing' ? missingLabel : FC_CHINA_LABEL[r.state] }));
+    return {
+      cmp,
+      tsRows: side(cmp && cmp.ts, g_fcExtractTsList, 'T/S 표시 누락? (B/L 은 있는데 T/S ≠ 1)'),
+      thcRows: side(cmp && cmp.thc, g_fcExtractThcList, "할인 누락? (B/L 은 있는데 45' 할인 THC 가 아님)")
+    };
   }
 
   // 11. T/S 및 THC21 추출 결과 2열 통합 클립보드 복사 (안내창 없이 즉시 복사)
